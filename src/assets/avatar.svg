@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Anner Avatar — Walking toward lake, mountains, and starry sky">
+  <defs>
+    <clipPath id="medallion">
+      <circle cx="256" cy="256" r="248"/>
+    </clipPath>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2738"/>
+      <stop offset="52%" stop-color="#273A50"/>
+      <stop offset="86%" stop-color="#485B6E"/>
+      <stop offset="100%" stop-color="#768189"/>
+    </linearGradient>
+    <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#879994"/>
+      <stop offset="38%" stop-color="#A6B4AC"/>
+      <stop offset="78%" stop-color="#BAC2B8"/>
+      <stop offset="100%" stop-color="#CED1C7"/>
+    </linearGradient>
+    <linearGradient id="shimmerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0C792" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#E7BA85" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#DFB88C" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="shoreGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EDE7DA"/>
+      <stop offset="65%" stop-color="#E4DDCE"/>
+      <stop offset="100%" stop-color="#DDD4C2"/>
+    </linearGradient>
+    <linearGradient id="warmRidge" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#E4B07A"/>
+      <stop offset="55%" stop-color="#D79462"/>
+      <stop offset="100%" stop-color="#C46F4B"/>
+    </linearGradient>
+    <linearGradient id="terracottaRidge" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#CC7D55"/>
+      <stop offset="100%" stop-color="#B96543"/>
+    </linearGradient>
+    <linearGradient id="shootGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5EFE2" stop-opacity="0.05"/>
+      <stop offset="60%" stop-color="#F5EFE2" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFFDF7" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#medallion)">
+    <!-- Sky -->
+    <rect x="0" y="0" width="512" height="270" fill="url(#skyGrad)"/>
+
+    <!-- Subtle stars -->
+    <g fill="#F6F1E5">
+      <circle cx="152" cy="72" r="1.4" opacity="0.8"/>
+      <circle cx="192" cy="54" r="1.8" opacity="0.9"/>
+      <circle cx="228" cy="84" r="1.3" opacity="0.75"/>
+      <circle cx="264" cy="48" r="1.5" opacity="0.85"/>
+      <circle cx="288" cy="96" r="1.2" opacity="0.7"/>
+      <circle cx="312" cy="64" r="1.4" opacity="0.75"/>
+      <circle cx="364" cy="88" r="1.5" opacity="0.8"/>
+      <circle cx="388" cy="118" r="1.6" opacity="0.85"/>
+      <circle cx="410" cy="142" r="1.2" opacity="0.7"/>
+      <circle cx="118" cy="112" r="1.5" opacity="0.75"/>
+      <circle cx="94" cy="146" r="1.2" opacity="0.65"/>
+      <circle cx="136" cy="158" r="1.1" opacity="0.65"/>
+      <circle cx="216" cy="164" r="1.5" opacity="0.8"/>
+      <circle cx="272" cy="148" r="1.3" opacity="0.7"/>
+      <circle cx="332" cy="134" r="1.6" opacity="0.85"/>
+      <circle cx="352" cy="158" r="1.2" opacity="0.7"/>
+      <circle cx="182" cy="112" r="1.2" opacity="0.7"/>
+      <circle cx="248" cy="118" r="1.1" opacity="0.6"/>
+      <!-- 4-point tiny sparkles -->
+      <path d="M222 182 L223.2 185.2 L226.4 186.4 L223.2 187.6 L222 190.8 L220.8 187.6 L217.6 186.4 L220.8 185.2 Z" opacity="0.85"/>
+      <path d="M368 112 L369 114.6 L371.6 115.6 L369 116.6 L368 119.2 L367 116.6 L364.4 115.6 L367 114.6 Z" opacity="0.8"/>
+    </g>
+
+    <!-- Shooting star / orbital trail -->
+    <path d="M114 190 Q196 138 292 122" fill="none" stroke="url(#shootGrad)" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="300" cy="121" r="1.9" fill="#FFFDF7"/>
+
+    <!-- Crescent moon -->
+    <path d="M336 74 A11 11 0 1 1 324 91 A8.8 8.8 0 1 0 336 74 Z" fill="#F4ECDB"/>
+
+    <!-- Distant warm golden-ochre mountain ridge (right-center) -->
+    <path d="M206 254 Q238 232 268 230 Q296 226 320 211 Q342 204 374 218 Q402 224 434 214 L512 228 L512 268 L206 268 Z"
+          fill="url(#warmRidge)" stroke="#232930" stroke-width="1.7" stroke-linejoin="round"/>
+
+    <!-- Midground terracotta mountain ridge (right) -->
+    <path d="M226 268 Q276 252 324 242 Q370 232 422 216 Q464 206 512 224 L512 270 L226 270 Z"
+          fill="url(#terracottaRidge)" stroke="#232930" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Distant cool slate mountain ridge (left) -->
+    <path d="M0 232 Q42 228 84 224 Q128 214 168 224 Q210 235 282 268 L0 268 Z"
+          fill="#8E9FA0" stroke="#232930" stroke-width="1.7" stroke-linejoin="round"/>
+
+    <!-- Foreground slate-blue mountain ridge (left) -->
+    <path d="M0 236 Q38 234 78 242 Q122 246 162 244 Q206 248 256 268 L0 268 Z"
+          fill="#6E8084" stroke="#232930" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Low dark bank on far right -->
+    <path d="M342 268 Q404 257 466 256 L512 258 L512 270 L342 270 Z"
+          fill="#5E6E74" stroke="#232930" stroke-width="1.6"/>
+
+    <!-- Calm Lake -->
+    <rect x="0" y="268" width="512" height="156" fill="url(#lakeGrad)"/>
+
+    <!-- Soft mountain reflections in lake -->
+    <path d="M0 268 L244 268 Q194 294 126 296 Q58 294 0 288 Z" fill="#6F8083" opacity="0.28"/>
+    <path d="M276 268 L512 268 L512 316 Q442 328 364 314 Q310 302 276 268 Z" fill="#B78366" opacity="0.25"/>
+
+    <!-- Warm golden reflection shimmer on lake -->
+    <g fill="url(#shimmerGrad)">
+      <path d="M214 274 Q256 271 298 274 Q282 280 232 280 Z"/>
+      <path d="M226 286 Q254 283 284 286 Q276 291 236 291 Z" opacity="0.88"/>
+      <path d="M234 297 Q258 295 288 298 Q272 303 238 302 Z" opacity="0.82"/>
+      <path d="M224 309 Q254 307 278 310 Q268 315 232 314 Z" opacity="0.76"/>
+      <path d="M238 322 Q260 320 286 323 Q272 327 242 326 Z" opacity="0.7"/>
+      <path d="M232 335 Q255 333 276 336 Q266 340 238 339 Z" opacity="0.62"/>
+      <path d="M240 348 Q257 347 272 349 Q264 352 244 352 Z" opacity="0.52"/>
+    </g>
+
+    <!-- Horizon line & organic ink water ripples -->
+    <line x1="0" y1="268" x2="512" y2="268" stroke="#232930" stroke-width="2"/>
+    <g stroke="#2C353C" stroke-linecap="round" fill="none" opacity="0.62">
+      <path d="M34 282 L134 282" stroke-width="1.3"/>
+      <path d="M158 287 L218 287" stroke-width="1.1"/>
+      <path d="M312 280 L452 280" stroke-width="1.3"/>
+      <path d="M62 302 L148 302" stroke-width="1.1"/>
+      <path d="M352 296 L468 296" stroke-width="1.2"/>
+      <path d="M98 354 Q158 352 214 358" stroke-width="1.2"/>
+      <path d="M304 358 Q364 354 432 350" stroke-width="1.2"/>
+      <path d="M126 376 Q178 378 218 380" stroke-width="1.1"/>
+      <path d="M298 380 Q352 376 410 374" stroke-width="1.1"/>
+    </g>
+
+    <!-- Sandy Shore -->
+    <path d="M0 398 Q108 408 218 416 Q256 418 296 414 Q396 408 512 396 L512 512 L0 512 Z"
+          fill="url(#shoreGrad)"/>
+    <path d="M56 398 Q156 414 256 416 Q356 414 456 398"
+          fill="none" stroke="#232930" stroke-width="1.7" stroke-linecap="round"/>
+
+    <!-- Subtle ink shore texture dashes -->
+    <g stroke="#2D3134" stroke-width="1.3" stroke-linecap="round" opacity="0.5">
+      <line x1="176" y1="432" x2="188" y2="432"/>
+      <line x1="196" y1="444" x2="212" y2="445"/>
+      <line x1="234" y1="452" x2="258" y2="452"/>
+      <line x1="278" y1="454" x2="294" y2="453"/>
+      <line x1="308" y1="440" x2="322" y2="439"/>
+      <line x1="336" y1="428" x2="348" y2="427"/>
+    </g>
+  </g>
+
+  <!-- Crisp subtle hairline ring -->
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#232930" stroke-opacity="0.14" stroke-width="1.5"/>
+</svg>
