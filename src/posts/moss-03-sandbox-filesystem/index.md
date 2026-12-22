@@ -12,6 +12,7 @@ featured: false
 cover_figure: figures/sandbox-three-stage.svg
 scope_meta: 沙箱隔离 · StorageProvider · 安全边界
 spec_badge: "第 3 章 · SVG 架构图"
+tags: [沙箱隔离, 文件系统契约, 多租户安全, 对象存储]
 summary: 当 Agent 从单机演进为多租户 SaaS，「脚本和文件天然在同一台机器」的前提彻底失效。本章详述目录契约、StorageProvider 本地缓存层、三段式全沙箱模型与现场复核踩坑。
 legacy_redirects: [projects/moss/sandbox-filesystem.html]
 ---

@@ -12,6 +12,7 @@ featured: true
 cover_figure: figures/fig1-four-generations.svg
 scope_meta: 9 篇里程碑论文 · 10 张原图 · 4 张矢量机制图 · 6 大框架 · 7 类头部产品 · 8 大生产故障
 spec_badge: "深度专著 · 14 图 · 4 表"
+tags: [Agent Memory, 上下文工程, 知识图谱, 生产避坑]
 summary: 以 2023–2025 九篇里程碑论文为骨架，完整拆解数据结构、数学公式、交互 Trace、六大框架、七类头部产品真实现状与一线生产八大深坑。
 ---
 

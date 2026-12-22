@@ -12,6 +12,7 @@ featured: true
 cover_figure: figures/moss-three-tier.svg
 scope_meta: 架构分层 · 自研内核 · SaaS 多租户
 spec_badge: "第 1 章 · SVG 架构图"
+tags: [Agent 平台, 多租户架构, ReAct 内核, 企业 BI]
 summary: Moss 是面向 BI 与数据分析场景自研的企业级 Agent 平台：Java 平台层负责治理，Python 内核 Corevo 负责推理执行，沙箱层负责安全运行租户代码。本章讲清三层分层、不依赖 LangChain 的取舍与多租户改造路径。
 legacy_redirects: [projects/moss/overview.html]
 ---

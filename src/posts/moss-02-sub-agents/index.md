@@ -12,6 +12,7 @@ featured: false
 cover_figure: figures/subagent-freeze.svg
 scope_meta: 子智能体 · 快照冻结 · 分布式调度
 spec_badge: "第 2 章 · SVG 架构图"
+tags: [子智能体, 创建即冻结, 分布式调度, 权限隔离]
 summary: 主 Agent 通过 task 工具派生独立上下文、独立工具集的完整实例。本章覆盖分身/专家/伙伴三种身份、创建即冻结快照、PostgreSQL 跨 Pod 调度与三重权限交集防线。
 legacy_redirects: [projects/moss/sub-agents.html]
 ---

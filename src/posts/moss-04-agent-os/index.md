@@ -12,6 +12,7 @@ featured: false
 cover_figure: figures/agent-os-plugins.svg
 scope_meta: Agent OS · 插件化 · Checkpoint · 仅追加日志
 spec_badge: "第 4 章 · SVG 架构图"
+tags: [Agent OS, 插件化架构, Checkpoint 快照, 仅追加日志]
 summary: 当 ReactAgent 长成近 80 KB 的巨型单文件，真正的解法是把内核当操作系统来构建：无特权插件底座、单表 JSON Checkpoint 跨 Pod 迁移，以及仅追加会话日志唯一真源。
 legacy_redirects: [projects/moss/agent-os.html]
 ---

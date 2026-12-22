@@ -1,10 +1,10 @@
 /* ==========================================================================
    MONOGRAPH ARTICLE DESIGN SYSTEM (Anthropic Long-Form Research Style)
-   - Unified Warm-Stone archival reading canvas (#FAF9F5)
-   - Full-width sticky top Chapter Bar with full-width hairline TOC dropdown
-   - Centered 660px serif prose column + 960px wide breakout Warm-Stone figures
-   - Two-column editorial figure captions (label left, description right)
-   - Wide booktabs tables, light-header code blocks, split dossiers & KaTeX
+   1. Opening 3-Column Hero Stage: Centered Title + Left Scroll-Away TOC
+      + Center Hero Image (supports external URL or local SVG/PNG) & Lead
+      + Right Metadata Table (Published / Collection / Topics / Reading).
+   2. Once scrolled past Hero: pure centered 660px serif prose + 960px wide
+      breakout Warm-Stone figures + auto-revealing sticky top Chapter Bar.
    ========================================================================== */
 
 body.page-article {
@@ -23,15 +23,27 @@ body.page-article {
   transition: width 0.08s linear;
 }
 
-/* ---------- Sticky Full-Width Chapter Bar & Hairline Dropdown ---------- */
+/* ---------- Auto-Revealing Sticky Chapter Bar (Hidden at Hero Top) ---------- */
 .chapter-nav {
-  position: sticky;
+  position: fixed;
   top: var(--topbar-h);
+  left: 0;
+  right: 0;
   z-index: 90;
   background: color-mix(in srgb, var(--bg-page) 96%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-hair);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.chapter-nav.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .chapter-bar-btn {
@@ -91,7 +103,7 @@ body.page-article {
   transform: rotate(180deg);
 }
 
-/* Full-width dropdown panel (1:1 Anthropic Research TOC sheet) */
+/* Full-width dropdown panel */
 .chapter-dropdown {
   display: none;
   position: absolute;
@@ -177,11 +189,209 @@ body.page-article {
   font-weight: 600;
 }
 
-/* ---------- Centered Single-Column Article Shell ---------- */
+/* ---------- Opening Centered Title & 3-Column Hero Stage ---------- */
+.mono-hero-header {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 56px 32px 44px;
+  text-align: center;
+}
+
+.mono-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.mono-breadcrumb a:hover {
+  color: var(--accent-navy);
+}
+
+.mono-breadcrumb .sep {
+  color: var(--ink-faint);
+}
+
+.mono-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.028em;
+  color: var(--ink-heading);
+}
+
+.mono-subtitle {
+  margin: 14px auto 0;
+  max-width: 660px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+/* Exact Anthropic 3-Column Opening Stage (Left TOC · Center Cover+Lead · Right Meta) */
+.mono-hero-stage {
+  max-width: 1360px;
+  margin: 0 auto 24px;
+  padding: 0 36px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 740px) 224px;
+  justify-content: space-between;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Left Scroll-Away Chapter Index */
+.hero-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-hair);
+}
+
+.hero-toc-list li {
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.hero-toc-list a {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  transition: color 0.14s ease;
+}
+
+.hero-toc-list a:hover {
+  color: var(--ink-heading);
+}
+
+.hero-toc-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  padding-top: 2px;
+}
+
+/* Center Hero Image + Opening Lead Prose */
+.hero-center {
+  min-width: 0;
+}
+
+.hero-cover {
+  margin: 0 0 36px;
+}
+
+.hero-cover .mono-figure-media {
+  border-radius: 8px;
+  border: 1px solid var(--line-subtle);
+  background: var(--bg-card-frame);
+  overflow: hidden;
+}
+
+.hero-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.hero-cover figcaption {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.hero-center .mono-lead {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 0;
+  border-left: 0;
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  line-height: 1.86;
+  color: var(--ink-primary);
+}
+
+.hero-center .mono-lead p {
+  margin: 0 0 1.1em;
+}
+
+.hero-center .mono-lead p:last-child {
+  margin-bottom: 0;
+}
+
+/* Right Scroll-Away Metadata Table */
+.hero-meta-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-hair);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.hero-meta-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  align-items: start;
+}
+
+.hero-meta-row dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink-heading);
+}
+
+.hero-meta-row dd {
+  margin: 0;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.hero-meta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hero-meta-row a {
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--line-hair);
+  text-underline-offset: 3px;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+
+.hero-meta-row a:hover,
+.hero-meta-row a.is-current {
+  color: var(--accent-navy);
+  text-decoration-color: var(--accent-navy);
+}
+
+.hero-meta-row a.is-current {
+  font-weight: 600;
+}
+
+/* ---------- Centered Single-Column Article Body Shell ---------- */
 .mono-shell {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 52px 32px 84px;
+  padding: 12px 32px 84px;
 }
 
 .mono-main {
@@ -189,8 +399,6 @@ body.page-article {
 }
 
 /* Measure helpers: 660px prose axis centered inside 1040px shell */
-.mono-breadcrumb,
-.mono-masthead,
 .mono-prose > p,
 .mono-prose > h2,
 .mono-prose > h3,
@@ -205,112 +413,16 @@ body.page-article {
   margin-right: auto;
 }
 
-/* ---------- Editorial Masthead ---------- */
-.mono-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-.mono-breadcrumb a:hover {
-  color: var(--accent-navy);
-}
-
-.mono-breadcrumb .sep {
-  color: var(--ink-faint);
-}
-
-.mono-masthead {
-  margin-bottom: 36px;
-}
-
-.mono-eyebrow {
-  margin: 0 0 12px;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-navy);
-}
-
-.mono-title {
-  margin: 0 0 14px;
-  font-family: var(--font-sans);
-  font-size: clamp(28px, 3.6vw, 38px);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  color: var(--ink-heading);
-}
-
-.mono-subtitle {
-  margin: 0 0 16px;
-  font-family: var(--font-sans);
-  font-size: 16.5px;
-  font-weight: 400;
-  line-height: 1.62;
-  color: var(--ink-secondary);
-}
-
-.mono-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink-muted);
-  margin-bottom: 22px;
-}
-
-.mono-meta-dot {
-  color: var(--ink-faint);
-}
-
-.mono-meta a {
-  color: var(--accent-navy);
-  font-weight: 500;
-}
-
-.mono-meta a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.mono-rule {
-  height: 1.5px;
-  background: linear-gradient(
-    to right,
-    var(--accent-navy) 0,
-    var(--accent-navy) 92px,
-    var(--line-hair) 92px,
-    var(--line-hair) 100%
-  );
-}
-
-/* ---------- Opening Leadbox ---------- */
-.mono-lead {
-  margin-top: 28px;
-  margin-bottom: 36px;
+/* Fallback leadbox if placed inside body */
+.mono-prose > .mono-lead {
+  margin-top: 24px;
+  margin-bottom: 32px;
   padding: 2px 0 2px 20px;
   border-left: 2.5px solid var(--accent-navy);
   font-family: var(--font-serif);
   font-size: 17px;
   line-height: 1.88;
   color: var(--ink-secondary);
-}
-
-.mono-lead p {
-  margin: 0;
-}
-
-.mono-lead p + p {
-  margin-top: 12px;
 }
 
 /* ---------- Centered Serif Prose Typography ---------- */
@@ -348,7 +460,7 @@ body.page-article {
   text-decoration-color: var(--accent-navy);
 }
 
-/* Section & Subsection Headings (Clean Anthropic Editorial Scale) */
+/* Section & Subsection Headings */
 .mono-prose h2 {
   position: relative;
   margin-top: 2.8em;
@@ -487,7 +599,8 @@ body.page-article {
 }
 
 /* Inline Code */
-.mono-prose :not(pre) > code {
+.mono-prose :not(pre) > code,
+.hero-center :not(pre) > code {
   padding: 1.5px 6px;
   border-radius: 4px;
   background: var(--bg-oatmeal);
@@ -496,7 +609,7 @@ body.page-article {
   color: var(--ink-primary);
 }
 
-/* ---------- Breakout Wide Warm-Stone Figures (1:1 Anthropic Screenshot) ---------- */
+/* ---------- Breakout Wide Warm-Stone Figures ---------- */
 .mono-figure {
   max-width: 960px;
   margin: 44px auto 48px;
@@ -518,7 +631,6 @@ body.page-article {
   filter: brightness(0.93) contrast(1.02);
 }
 
-/* Exact Anthropic Two-Column Editorial Caption (FIGURE N on left, text beside it) */
 .mono-figure figcaption {
   margin-top: 14px;
   display: grid;
@@ -727,7 +839,6 @@ body.page-article {
   background: transparent;
 }
 
-/* Pygments calm light/dark token mapping */
 .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .cs { color: var(--hl-comment); font-style: italic; }
 .codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kp, .codehilite .kr, .codehilite .kt { color: var(--hl-keyword); font-weight: 500; }
 .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sb, .codehilite .sc, .codehilite .sd, .codehilite .se { color: var(--hl-string); }
@@ -806,7 +917,43 @@ body.page-article {
 }
 
 /* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1120px) {
+  .mono-hero-stage {
+    grid-template-columns: minmax(0, 740px);
+    justify-content: center;
+    gap: 28px;
+    padding: 0 28px;
+  }
+  .hero-toc {
+    display: none;
+  }
+  .hero-meta {
+    order: -1;
+  }
+  .hero-meta-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+}
+
 @media (max-width: 760px) {
+  .mono-hero-header {
+    padding: 36px 20px 28px;
+    text-align: left;
+  }
+  .mono-breadcrumb {
+    justify-content: flex-start;
+  }
+  .mono-subtitle {
+    margin-left: 0;
+  }
+  .mono-hero-stage {
+    padding: 0 20px;
+  }
+  .hero-meta-list {
+    grid-template-columns: 1fr;
+  }
   .chapter-bar-btn,
   .chapter-dropdown-list a,
   .chapter-dropdown-series {
@@ -814,15 +961,12 @@ body.page-article {
     padding-right: 20px;
   }
   .mono-shell {
-    padding: 32px 20px 60px;
+    padding: 12px 20px 60px;
   }
-  .mono-prose {
+  .mono-prose,
+  .hero-center .mono-lead {
     font-size: 16.2px;
     line-height: 1.82;
-  }
-  .mono-lead {
-    padding-left: 15px;
-    font-size: 15.8px;
   }
   .mono-figure {
     margin: 30px auto 34px;
@@ -844,13 +988,19 @@ body.page-article {
   }
 }
 
-/* Print support */
 @media print {
   .site-header, .chapter-nav, .read-progress, .mono-pager, .code-copy-btn {
     display: none !important;
   }
   body.page-article {
     background: #FFFFFF;
+  }
+  .mono-hero-stage {
+    display: block;
+    max-width: 100%;
+  }
+  .hero-toc, .hero-meta {
+    display: none;
   }
   .mono-shell {
     max-width: 100%;

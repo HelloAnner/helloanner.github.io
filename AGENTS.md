@@ -7,7 +7,7 @@
 ## 信息架构与目录契约
 - `src/site.json`：全局定位、个人理念、Currently 列表、联系方式、履历归档与微信二维码尾签文案。
 - `src/collections/<slug>/collection.json`：统一管理 **工程项目（`type: "project"`）** 与 **研究主题（`type: "topic"`）**，自动编排进首页 Anthropic Research 风格非对称三栏网格，并生成独立的 `/projects/<slug>/` 或 `/topics/<slug>/` 多文章专题页。
-- `src/posts/<dir>/index.md` + `figures/`：每篇文章独立目录，自动进入对应专题页与首页按时间倒序文章流。
+- `src/posts/<dir>/index.md` + `figures/`：每篇文章独立目录，自动进入对应专题页与首页按时间倒序文章流；Front Matter 支持 `hero_image`（或 `image_url`）填写外部图片 URL（`https://...`）或本地 `figures/...` 路径作为文章开篇主图，未填时回退到 `cover_figure`。
 - `src/assets/wechat-qr.png`：全站统一微信二维码图片（放入 `.png`/`.jpg`/`.webp` 后构建器自动优先替换默认占位图 `wechat-qr.svg`，无需改代码）。
 
 ## 风格与写作规范（Warm-Stone Editorial）

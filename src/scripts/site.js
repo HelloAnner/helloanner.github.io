@@ -87,6 +87,7 @@
   }
 
   const progressBar = document.querySelector(".read-progress");
+  const heroStage = document.getElementById("mono-hero-stage");
   const sectionNodes = dropdownLinks
     .map((a) => {
       const id = (a.getAttribute("href") || "").replace(/^#/, "");
@@ -103,7 +104,7 @@
     })
     .filter(Boolean);
 
-  if (progressBar || sectionNodes.length) {
+  if (progressBar || sectionNodes.length || chapterNav) {
     let ticking = false;
     const updateScroll = () => {
       ticking = false;
@@ -113,8 +114,16 @@
         const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
         progressBar.style.width = pct.toFixed(2) + "%";
       }
+      if (chapterNav && heroStage) {
+        const passedHero = heroStage.getBoundingClientRect().bottom <= 110;
+        chapterNav.classList.toggle("is-visible", passedHero);
+        if (!passedHero && chapterNav.classList.contains("is-open")) {
+          chapterNav.classList.remove("is-open");
+          if (chapterToggle) chapterToggle.setAttribute("aria-expanded", "false");
+        }
+      }
       if (sectionNodes.length) {
-        const offset = 135;
+        const offset = 140;
         let active = sectionNodes[0];
         for (const s of sectionNodes) {
           if (s.el.getBoundingClientRect().top <= offset) {

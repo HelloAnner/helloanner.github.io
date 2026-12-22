@@ -442,6 +442,8 @@ def load_posts(collections: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
             "chapter_label": meta.get("chapter_label", ""),
             "featured": bool(meta.get("featured", False)),
             "cover_figure": meta.get("cover_figure", ""),
+            "hero_image": meta.get("hero_image", meta.get("image_url", "")),
+            "hero_caption": meta.get("hero_caption", ""),
             "scope_meta": meta.get("scope_meta", ""),
             "spec_badge": meta.get("spec_badge", f"{fig_count} 图 · {read_min} min" if fig_count else f"{read_min} min"),
             "tags": meta.get("tags", []),
@@ -1044,11 +1046,13 @@ def build_post_page(
             )
             pager_html = f'<nav class="mono-pager" aria-label="同系列文章导航">{prev_box}{next_box}</nav>'
 
-    # Sticky Full-Width Top Chapter Bar + Dropdown (Anthropic Research Style)
+    # Sticky Full-Width Top Chapter Bar (auto-reveals after scrolling past hero) + Opening Hero TOC
     h2_sections = [t for t in post["toc"] if t["level"] == 2]
     chapter_nav_html = ""
+    hero_toc_html = ""
     if h2_sections:
         dd_items = []
+        hero_toc_items = []
         first_num, first_title = "01", post["title"]
         for idx, t in enumerate(h2_sections, 1):
             m_num = re.match(r"^(\d{2})\s+(.+)$", t["title"])
@@ -1060,6 +1064,11 @@ def build_post_page(
             dd_items.append(
                 f'<li><a{active_cls} href="#{esc(t["id"])}" data-num="{esc(num_str)}" data-title="{esc(clean_title)}">'
                 f'<span class="chapter-num">{esc(num_str)}</span>'
+                f'<span>{esc(clean_title)}</span></a></li>'
+            )
+            hero_toc_items.append(
+                f'<li><a href="#{esc(t["id"])}">'
+                f'<span class="hero-toc-num">{esc(num_str)}</span>'
                 f'<span>{esc(clean_title)}</span></a></li>'
             )
         chapter_nav_html = f"""<nav class="chapter-nav" id="chapter-nav" aria-label="文章章节目录">
@@ -1077,47 +1086,104 @@ def build_post_page(
     {series_html}
   </div>
 </nav>"""
+        hero_toc_html = f'<ol class="hero-toc-list">{"".join(hero_toc_items)}</ol>'
 
-    eyebrow = post["eyebrow"] or (f"{coll['title']} · {post['date']}" if coll else post["date"])
-    meta_parts = [f'<span>发布日期：{esc(post["date"])}</span>']
-    meta_parts.append(f'<span>预计阅读 {post["reading_minutes"]} 分钟</span>')
-    if post["scope_meta"]:
-        meta_parts.append(f'<span>{esc(post["scope_meta"])}</span>')
-    if coll_link:
-        meta_parts.append(f'<span>归属：{coll_link}</span>')
-    meta_row = '<span class="mono-meta-dot">·</span>'.join(meta_parts)
+    # Hero cover image (supports external image URL https://... OR local figures/...)
+    hero_img_raw = post.get("hero_image") or post.get("cover_figure") or ""
+    hero_cover_html = ""
+    if hero_img_raw:
+        img_cap = post.get("hero_caption", "")
+        cap_html = f"<figcaption>{esc(img_cap)}</figcaption>" if img_cap else ""
+        hero_cover_html = (
+            f'<figure class="hero-cover">'
+            f'<div class="mono-figure-media" data-zoom-src="{esc(hero_img_raw)}" data-zoom-caption="{esc(img_cap or post["title"])}">'
+            f'<img src="{esc(hero_img_raw)}" alt="{esc(post["title"])}">'
+            f"</div>{cap_html}</figure>"
+        )
+
+    # Pull opening :::lead block into hero-center right beneath the cover image
+    body_html = post["html"]
+    hero_lead_html = ""
+    m_lead = re.match(r"^\s*(<div class=\"mono-lead\">[\s\S]*?</div>)\s*", body_html)
+    if m_lead:
+        hero_lead_html = m_lead.group(1)
+        body_html = body_html[m_lead.end():]
+
+    # Right-column metadata table (Published / Collection / Topics / Reading / Series)
+    meta_rows = [
+        f'<div class="hero-meta-row"><dt>发布日期</dt><dd>{esc(post["date"])}</dd></div>'
+    ]
+    if coll:
+        coll_label = "所属项目" if coll["type"] == "project" else "所属主题"
+        meta_rows.append(
+            f'<div class="hero-meta-row"><dt>{coll_label}</dt><dd>{coll_link}</dd></div>'
+        )
+    if post.get("tags"):
+        tag_items = "".join(f"<span>{esc(tg)}</span>" for tg in post["tags"])
+        meta_rows.append(
+            f'<div class="hero-meta-row"><dt>关键词</dt><dd class="hero-meta-stack">{tag_items}</dd></div>'
+        )
+    meta_rows.append(
+        f'<div class="hero-meta-row"><dt>阅读规格</dt><dd class="hero-meta-stack">'
+        f'<span>约 {post["reading_minutes"]} 分钟</span>'
+        f'<span>{esc(post["spec_badge"])}</span></dd></div>'
+    )
+    if coll and len(coll["posts"]) > 1:
+        sib_links = "".join(
+            ('<a class="is-current" ' if sp is post else "<a ")
+            + f'href="{rel}{esc(sp["href"])}">{esc(sp["chapter_label"] or "")} {esc(sp["title"].split("：")[0])}</a>'
+            for sp in coll["posts"]
+        )
+        meta_rows.append(
+            f'<div class="hero-meta-row"><dt>系列章节</dt><dd class="hero-meta-stack">{sib_links}</dd></div>'
+        )
 
     subtitle_html = f'<p class="mono-subtitle">{esc(post["subtitle"])}</p>' if post["subtitle"] else ""
 
     body = f"""<div class="read-progress" aria-hidden="true"></div>
 {chapter_nav_html}
-<div class="mono-shell">
-  <article class="mono-main">
+<article>
+  <header class="mono-hero-header">
     <nav class="mono-breadcrumb" aria-label="面包屑">
       <a href="{rel}index.html">首页</a>
       {breadcrumb_mid}
       <span class="sep">/</span>
-      <span>{esc(post['title'])}</span>
+      <span>{esc(post['kind'])}</span>
     </nav>
+    <h1 class="mono-title">{esc(post['title'])}</h1>
+    {subtitle_html}
+  </header>
 
-    <header class="mono-masthead">
-      <p class="mono-eyebrow">{esc(eyebrow)}</p>
-      <h1 class="mono-title">{esc(post['title'])}</h1>
-      {subtitle_html}
-      <div class="mono-meta">{meta_row}</div>
-      <div class="mono-rule" aria-hidden="true"></div>
-    </header>
+  <section class="mono-hero-stage" id="mono-hero-stage">
+    <aside class="hero-toc" aria-label="章节速览">
+      {hero_toc_html}
+    </aside>
 
-    <div class="mono-prose">
-      {post['html']}
+    <div class="hero-center">
+      {hero_cover_html}
+      {hero_lead_html}
     </div>
 
-    <div class="mono-after">
-      {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
-      {pager_html}
+    <aside class="hero-meta" aria-label="文章基础信息">
+      <dl class="hero-meta-list">
+        {"".join(meta_rows)}
+      </dl>
+    </aside>
+  </section>
+
+  <div class="mono-shell">
+    <div class="mono-main">
+      <div class="mono-prose">
+        {body_html}
+      </div>
+
+      <div class="mono-after">
+        {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
+        {pager_html}
+      </div>
     </div>
-  </article>
-</div>"""
+  </div>
+</article>"""
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
