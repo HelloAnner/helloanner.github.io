@@ -528,7 +528,6 @@ def build_header(site: dict[str, Any], rel: str, active: str = "") -> str:
     <a class="site-brand" href="{rel}index.html">
       <img src="{rel}{author['avatar']}" alt="{esc(author['name'])}" width="26" height="26">
       <span>{esc(author['name'])}</span>
-      <span class="site-brand-sub">AI × Industry</span>
     </a>
     <nav class="site-nav" aria-label="主导航">
       {links}
