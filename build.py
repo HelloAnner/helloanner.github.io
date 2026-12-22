@@ -630,23 +630,22 @@ def build_homepage(
     hero = site["hero"]
     author = site["author"]
 
-    principles_html = "".join(
-        f'<div class="principle-item"><h3>{esc(p["title"])}</h3><p>{esc(p["body"])}</p></div>'
-        for p in hero["principles"]
+    postures_html = '<span class="dot" aria-hidden="true">·</span>'.join(
+        f"<span>{esc(item)}</span>" for item in hero.get("postures", [])
     )
-
-    currently_rows = []
-    for item in hero["currently"]:
-        if item.get("href"):
-            currently_rows.append(
-                f'<a class="rail-row" href="{esc(item["href"])}"><span>{item["label"]}</span>'
-                f'<span class="rail-meta">{esc(item["meta"])}</span></a>'
-            )
-        else:
-            currently_rows.append(
-                f'<div class="rail-row"><span>{item["label"]}</span>'
-                f'<span class="rail-meta">{esc(item["meta"])}</span></div>'
-            )
+    currently_html = (
+        f'<p class="hero-currently">{esc(hero["currently_line"])}</p>'
+        if hero.get("currently_line")
+        else ""
+    )
+    hero_img = hero.get("hero_image", "")
+    hero_art_html = (
+        f'<figure class="hero-artwork" data-zoom-src="{esc(hero_img)}" data-zoom-caption="{esc(hero.get("hero_alt", ""))}">'
+        f'<img src="{esc(hero_img)}" alt="{esc(hero.get("hero_alt", "AI × Product"))}">'
+        f"</figure>"
+        if hero_img
+        else ""
+    )
 
     # Assemble Anthropic Research Asymmetric 3-Column Editorial Grid
     slot_map: dict[str, list[dict[str, Any]]] = {"left": [], "center": [], "right": []}
@@ -668,8 +667,14 @@ def build_homepage(
         date_str = c.get("latest_date") or c.get("date", "2026")
         if len(date_str) >= 7:
             date_str = date_str[:7]
-        foot = f"{n_posts} 篇深度文章" if n_posts else "架构概览"
-        art = f"assets/illustrations/{c['cover_art']}" if c.get("cover_art") else ""
+        foot = f"{n_posts} 篇深度文章" if n_posts else "探索概览"
+        raw_art = c.get("cover_art", "")
+        if raw_art.startswith(("http://", "https://", "/")):
+            art = raw_art
+        elif raw_art:
+            art = f"assets/illustrations/{raw_art}"
+        else:
+            art = ""
         return render_editorial_card(
             href=c["href"],
             category=ctype_cn,
@@ -723,33 +728,19 @@ def build_homepage(
   <section class="hero" id="philosophy">
     <div class="container">
       <div class="hero-grid">
-        <div>
+        <div class="hero-copy">
           <p class="eyebrow">{esc(hero['eyebrow'])}</p>
-          <h1 class="hero-title">{esc(hero['headline'])}</h1>
+          <h1 class="hero-title">{esc(hero['headline']).replace(chr(10), '<br>')}</h1>
           <p class="hero-lead">{esc(hero['subheadline'])}</p>
-          <div class="principles-grid">
-            {principles_html}
+          <div class="hero-postures">{postures_html}</div>
+          {currently_html}
+          <div class="hero-actions">
+            <a class="hero-action-primary" href="#collections">项目与探索 ↓</a>
+            <a class="hero-action-link" href="#connect">一起聊聊 ↓</a>
+            <a class="hero-action-link" href="{esc(author['github'])}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
         </div>
-        <aside class="hero-rail" aria-label="当前方向与联系方式">
-          <div class="rail-block">
-            <p class="rail-label">CURRENTLY</p>
-            {"".join(currently_rows)}
-          </div>
-          <div class="rail-block">
-            <p class="rail-label">CONNECT</p>
-            <a class="rail-row" href="{esc(author['github'])}" target="_blank" rel="noopener noreferrer">
-              <span>GitHub · HelloAnner</span><span class="rail-meta">↗</span>
-            </a>
-            <a class="rail-row" href="mailto:{esc(author['email'])}">
-              <span>{esc(author['email'])}</span><span class="rail-meta">↗</span>
-            </a>
-            <a class="rail-row" href="#connect">
-              <span>微信交流 · 架构探讨 / 咨询</span><span class="rail-meta">↓</span>
-            </a>
-            <p class="rail-note">欢迎同业交流、产业智能化探讨与企业级 AI 落地合作，所有深度文章与调研均可直接查阅。</p>
-          </div>
-        </aside>
+        {hero_art_html}
       </div>
     </div>
   </section>

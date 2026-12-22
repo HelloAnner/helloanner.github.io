@@ -11,7 +11,7 @@
   "home_order": 1,
   "filter_order": 2,
   "order_mode": "chapters",
-  "cover_art": "moss-cover.svg",
+  "cover_art": "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-moss-01-overview.jpg",
   "stats": [
     ["核心定位", "企业级多租户 Agent 平台"],
     ["技术栈", "Java / Spring · Python / FastAPI · K8s"],

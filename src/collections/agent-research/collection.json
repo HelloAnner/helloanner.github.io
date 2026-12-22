@@ -11,7 +11,7 @@
   "home_order": 1,
   "filter_order": 1,
   "order_mode": "chronological",
-  "cover_art": "agent-research-cover.svg",
+  "cover_art": "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-agent-memory.jpg",
   "stats": [
     ["研究范围", "长期记忆 · 上下文 · 编排 · 评测"],
     ["写作标准", "论文原理解剖 + 矢量机制图 + 避坑清单"],

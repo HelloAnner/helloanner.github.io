@@ -13,40 +13,17 @@
     "wechat_caption": "微信扫码交流 · 备注来意"
   },
   "hero": {
-    "eyebrow": "AI × INDUSTRY · ACCESSIBLE INTELLIGENCE",
-    "headline": "探索 AI 与真实产业的结合，让前沿智能变得普惠、可靠、可用。",
-    "subheadline": "围绕 AI 普惠理念，这里持续记录我在企业级 Agent 平台、数据智能（Text-to-SQL）、行业落地架构与前沿机制调研中的真实实践、方法沉淀与踩坑复盘。",
-    "principles": [
-      {
-        "title": "让 AI 走出实验室，普惠真实产业",
-        "body": "技术的终点不是炫技 Demo，而是降低使用门槛、真正嵌入业务流，让每个团队与一线业务方都用得起、用得稳。"
-      },
-      {
-        "title": "穿透概念包装，落到可验证机制",
-        "body": "不被浮躁风口与二手名词迷惑，坚持从第一性原理拆解架构边界、成本账单、数据链路与生产失效模式。"
-      },
-      {
-        "title": "以高密度长文沉淀长期判断",
-        "body": "把做过的产业项目、系统性调研与一线复盘写成配矢量图解的深度文章，分享给同行与正在探索 AI 落地的伙伴。"
-      }
+    "eyebrow": "AI × 产业",
+    "headline": "让 AI 真正长进\n真实产品与产业。",
+    "subheadline": "不追概念与 Demo，从真实业务场景和真实效果出发，去一线探索 AI 与产品深度融合的边界与解法——让前沿智能化繁为简，变得普惠、可靠、可用。",
+    "hero_image": "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-home-ai-product.jpg",
+    "hero_alt": "人文产品工艺与精密几何蓝图双联艺术画作",
+    "postures": [
+      "真实落地",
+      "效果说话",
+      "AI 普惠"
     ],
-    "currently": [
-      {
-        "label": "探索 <strong>Moss / Corevo</strong> 企业级 Agent 平台落地",
-        "meta": "2026 — NOW",
-        "href": "projects/moss/"
-      },
-      {
-        "label": "探索 <strong>Northline</strong> 智能问数与数据普惠",
-        "meta": "AI + DATA",
-        "href": "projects/northline/"
-      },
-      {
-        "label": "帆软 · AI 与企业数据智能产业实践",
-        "meta": "SINCE 2020",
-        "href": ""
-      }
-    ]
+    "currently_line": "正在探索 Moss / Corevo 与 Northline 智能问数 · 帆软"
   },
   "experience": [
     {

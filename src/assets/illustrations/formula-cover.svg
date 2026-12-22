@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" width="360" height="230">
-  <rect width="360" height="230" fill="#F8F7F2"/>
-  <!-- Minimal Anthropic-inspired terracotta geometric matrix emblem (RAG + DAG) -->
-  <g transform="translate(88, 28)">
-    <!-- Soft outer ring tiles -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220">
+  <rect width="360" height="220" fill="#F8F7F2"/>
+  <!-- Pure Anthropic-inspired terracotta geometric matrix emblem (zero text) -->
+  <g transform="translate(90, 26)">
     <g fill="#DDB1A2">
       <rect x="76" y="6" width="12" height="12" rx="2"/>
       <rect x="92" y="6" width="12" height="12" rx="2"/>
@@ -17,7 +16,6 @@
       <rect x="12" y="86" width="12" height="12" rx="2"/>
       <rect x="28" y="38" width="12" height="12" rx="2"/>
     </g>
-    <!-- Mid terracotta tiles -->
     <g fill="#C8755B">
       <rect x="60" y="22" width="12" height="12" rx="2"/>
       <rect x="76" y="22" width="12" height="12" rx="2"/>
@@ -40,7 +38,6 @@
       <rect x="92" y="134" width="12" height="12" rx="2"/>
       <rect x="108" y="134" width="12" height="12" rx="2"/>
     </g>
-    <!-- Core high-density DAG cluster -->
     <g fill="#A84A32">
       <rect x="60" y="54" width="12" height="12" rx="2"/>
       <rect x="76" y="54" width="12" height="12" rx="2"/>
@@ -55,9 +52,7 @@
       <rect x="92" y="102" width="12" height="12" rx="2"/>
       <rect x="108" y="102" width="12" height="12" rx="2"/>
     </g>
-    <!-- Crisp center void with precision accent -->
     <rect x="78" y="72" width="24" height="24" rx="4" fill="#FAF9F5" stroke="#A84A32" stroke-width="1.5"/>
-    <text x="90" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#A84A32">fx</text>
+    <circle cx="90" cy="84" r="3.5" fill="#A84A32"/>
   </g>
-  <text x="180" y="214" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#827E75">RAG + DAG · 4.7/5 ACC · 1.0% ERR</text>
 </svg>
