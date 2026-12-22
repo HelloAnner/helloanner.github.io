@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" width="820" height="350">
+  <rect width="820" height="350" fill="#E8E5DC"/>
+  <rect x="16" y="16" width="788" height="318" rx="14" fill="#FAF9F5"/>
+
+  <text x="38" y="46" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">一线生产八大记忆故障分布与热路径工程止损矩阵</text>
+  <text x="782" y="46" text-anchor="end" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="10.2" fill="#6E6B64">按故障发生阶段与破坏半径分类 · 2026 工业界实证</text>
+  <line x1="38" y1="58" x2="782" y2="58" stroke="#E4E0D6" stroke-width="1"/>
+
+  <!-- 2x4 clean editorial grid of the 8 real production pitfalls -->
+  <g transform="translate(38, 76)" font-family="Helvetica Neue, PingFang SC, sans-serif">
+    <!-- Row 1 -->
+    <g>
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#FFFFFF" stroke="#B83B35" stroke-width="1.2"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#9F2B2B">01 · 旧新口径撞车</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">0.89 vs 0.88 余弦并排进窗</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#ECE9E1"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#145C42">止损：双时间戳软失效</text>
+      <text x="12" y="84" font-size="8.8" fill="#6E6B64">默认过滤 t_invalid IS NULL</text>
+      <text x="12" y="97" font-size="8.8" fill="#6E6B64">禁止只做向量追加写</text>
+    </g>
+
+    <g transform="translate(189, 0)">
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#FFFFFF" stroke="#B83B35" stroke-width="1.2"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#9F2B2B">02 · 幻觉自固化循环</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">错 SQL 写入笔记永久复发</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#ECE9E1"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#145C42">止损：写入门控与证据绑定</text>
+      <text x="12" y="84" font-size="8.8" fill="#6E6B64">未验证输出仅写草稿态</text>
+      <text x="12" y="97" font-size="8.8" fill="#6E6B64">强制附带工具执行证据 ID</text>
+    </g>
+
+    <g transform="translate(378, 0)">
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#FFFFFF" stroke="#B83B35" stroke-width="1.2"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#9F2B2B">03 · 同步写放大拉爆 P99</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">实时对话从 1.8s 跌至 6.4s</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#ECE9E1"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#145C42">止损：全异步 + 离线做梦</text>
+      <text x="12" y="84" font-size="8.8" fill="#6E6B64">热路径只读索引零同步抽</text>
+      <text x="12" y="97" font-size="8.8" fill="#6E6B64">反思/去重挪入后台队列</text>
+    </g>
+
+    <g transform="translate(567, 0)">
+      <rect x="0" y="0" width="177" height="106" rx="10" fill="#FFFFFF" stroke="#B83B35" stroke-width="1.2"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#9F2B2B">04 · 动态插头击穿 KV Cache</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">每轮改 System 导致 Prefill 满费</text>
+      <line x1="12" y1="52" x2="165" y2="52" stroke="#ECE9E1"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#145C42">止损：静态前缀冻结</text>
+      <text x="12" y="84" font-size="8.8" fill="#6E6B64">记忆统一挂在消息尾段</text>
+      <text x="12" y="97" font-size="8.8" fill="#6E6B64">保住 85%+ Prompt Cache</text>
+    </g>
+
+    <!-- Row 2 -->
+    <g transform="translate(0, 122)">
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#EAE7DF" stroke="#9C978B" stroke-width="1.1"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#1F1E1C">05 · 租户与权限串线</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">共享库漏拼 tenant_id 过滤</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#D6D2C7"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#24548A">止损：PG RLS 行级隔离</text>
+      <text x="12" y="84" font-size="8.8" fill="#5C5A54">作用域 = 租户/用户/项目</text>
+      <text x="12" y="97" font-size="8.8" fill="#5C5A54">禁止靠 Prompt 声明隔离</text>
+    </g>
+
+    <g transform="translate(189, 122)">
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#EAE7DF" stroke="#9C978B" stroke-width="1.1"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#1F1E1C">06 · 记忆投毒与注入</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">恶意网页/文档写入持久指令</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#D6D2C7"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#24548A">止损：数据/指令严格隔离</text>
+      <text x="12" y="84" font-size="8.8" fill="#5C5A54">外部来源打信任等级标签</text>
+      <text x="12" y="97" font-size="8.8" fill="#5C5A54">高危策略写入须人工审阅</text>
+    </g>
+
+    <g transform="translate(378, 122)">
+      <rect x="0" y="0" width="176" height="106" rx="10" fill="#EAE7DF" stroke="#9C978B" stroke-width="1.1"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#1F1E1C">07 · 高频琐事淹没硬约束</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">艾宾浩斯仅看频率不看重要性</text>
+      <line x1="12" y1="52" x2="164" y2="52" stroke="#D6D2C7"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#24548A">止损：Pinned 永固层</text>
+      <text x="12" y="84" font-size="8.8" fill="#5C5A54">过敏/权限/合规免于衰减</text>
+      <text x="12" y="97" font-size="8.8" fill="#5C5A54">与情景流水记忆物理分库</text>
+    </g>
+
+    <g transform="translate(567, 122)">
+      <rect x="0" y="0" width="177" height="106" rx="10" fill="#EAE7DF" stroke="#9C978B" stroke-width="1.1"/>
+      <text x="12" y="22" font-size="10.5" font-weight="700" fill="#1F1E1C">08 · 基准刷分误导选型</text>
+      <text x="12" y="40" font-size="9.2" fill="#5C5A54">2025 评测口径争议频发</text>
+      <line x1="12" y1="52" x2="165" y2="52" stroke="#D6D2C7"/>
+      <text x="12" y="69" font-size="9" font-weight="700" fill="#24548A">止损：自建黄金回归集</text>
+      <text x="12" y="84" font-size="8.8" fill="#5C5A54">用真实冲突工单测召回率</text>
+      <text x="12" y="97" font-size="8.8" fill="#5C5A54">同测 P95 延迟与写放大比</text>
+    </g>
+  </g>
+</svg>

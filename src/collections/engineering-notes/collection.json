@@ -1,0 +1,20 @@
+{
+  "slug": "engineering-notes",
+  "type": "topic",
+  "title": "后端系统与工程思考",
+  "short_title": "系统工程思考",
+  "eyebrow": "TOPIC · BACKEND & ENGINEERING CRAFT",
+  "summary": "跨越 2020–2026 年的平台后端架构沉淀：权限与定时调度内核、Redis 大 Key 与复杂 SQL 性能治理、JDK21 升级与研发 AI 提效工具链的真实复盘。",
+  "intro": "记录从传统企业级 Java 后端系统向 AI Agent 工程演进过程中沉淀的底层系统思考——关于性能排障、架构取舍、状态边界与研发效能自动化。",
+  "date": "2026-08-15",
+  "home_slot": "right-bottom",
+  "home_order": 2,
+  "filter_order": 5,
+  "order_mode": "chronological",
+  "cover_art": "",
+  "stats": [
+    ["覆盖领域", "后端性能 · 架构治理 · AI 研发效能"],
+    ["时间跨度", "2020 — 2026"],
+    ["风格", "实证复盘与边界总结"]
+  ]
+}

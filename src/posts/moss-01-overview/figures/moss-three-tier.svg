@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" width="820" height="390">
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-crimson" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#B83B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Warm-Stone Outer Gallery Mat -->
+  <rect width="820" height="390" fill="#E8E5DC"/>
+  <!-- Cream-White Rounded Stage -->
+  <rect x="16" y="16" width="788" height="358" rx="14" fill="#FAF9F5"/>
+
+  <!-- Header -->
+  <text x="38" y="46" font-family="Helvetica Neue, Inter, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">Moss / Corevo 三层解耦架构与多租户隔离链路</text>
+  <text x="782" y="46" text-anchor="end" font-family="Helvetica Neue, Inter, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10.2" fill="#6E6B64">控制面与数据面分离 · 内核只消费已认证上下文</text>
+  <line x1="38" y1="58" x2="782" y2="58" stroke="#E4E0D6" stroke-width="1"/>
+
+  <!-- Top Frontend Bar -->
+  <rect x="240" y="72" width="340" height="36" rx="9" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.3"/>
+  <text x="410" y="94" text-anchor="middle" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">Frontend (React 18) · 会话交互与资产管理台</text>
+
+  <!-- Split Arrows from Frontend -->
+  <path d="M 330 108 L 330 124 L 165 124 L 165 142" fill="none" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
+  <text x="176" y="120" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" fill="#5C5A54">HTTP 控制面（鉴权 / 元数据）</text>
+
+  <path d="M 490 108 L 490 124 L 446 124 L 446 142" fill="none" stroke="#6E6B64" stroke-width="1.3" marker-end="url(#arr-muted)"/>
+  <text x="502" y="120" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" fill="#5C5A54">WebSocket 数据面（实时流事件）</text>
+
+  <!-- Zone 1: Control Plane (Java) -->
+  <g transform="translate(38, 146)">
+    <rect width="234" height="160" rx="12" fill="#EAE7DF"/>
+    <rect x="12" y="12" width="92" height="20" rx="10" fill="#3B76B8"/>
+    <text x="58" y="25.5" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" font-weight="700" fill="#FFFFFF">平台层 · Java</text>
+    <text x="112" y="25.5" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" font-weight="700" fill="#1F1E1C">fineinsight</text>
+
+    <rect x="12" y="42" width="210" height="32" rx="7" fill="#EAF2FB" stroke="#3B76B8" stroke-width="1.2"/>
+    <text x="117" y="56" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#1F1E1C">用户认证 / RBAC / 计费配额</text>
+    <text x="117" y="69" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">承接全部企业级治理职责</text>
+
+    <rect x="12" y="82" width="210" height="32" rx="7" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.1"/>
+    <text x="117" y="96" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#1F1E1C">会话元数据与租户配置中心</text>
+    <text x="117" y="109" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">ConfigProvider 替换即接管内核</text>
+
+    <rect x="12" y="122" width="210" height="26" rx="6" fill="#FAF9F5" stroke="#B8B3A6" stroke-width="1"/>
+    <text x="117" y="138.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#5C5A54">PG · Redis · RabbitMQ · MinIO</text>
+  </g>
+
+  <!-- Arrow Zone 1 -> Zone 2 -->
+  <line x1="272" y1="224" x2="298" y2="224" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arr-muted)"/>
+
+  <!-- Zone 2: Corevo Kernel (Python) -->
+  <g transform="translate(302, 146)">
+    <rect width="268" height="160" rx="12" fill="#EAE7DF"/>
+    <rect x="12" y="12" width="104" height="20" rx="10" fill="#1B7F5C"/>
+    <text x="64" y="25.5" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" font-weight="700" fill="#FFFFFF">内核层 · Python</text>
+    <text x="124" y="25.5" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" font-weight="700" fill="#1F1E1C">Corevo (FastAPI)</text>
+
+    <rect x="12" y="42" width="244" height="34" rx="7" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.3"/>
+    <text x="134" y="57" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.8" font-weight="700" fill="#145C42">自研 ReactAgent 执行引擎</text>
+    <text x="134" y="70" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#1B7F5C">三层上下文压缩 · 回调与传输层彻底解耦</text>
+
+    <rect x="12" y="84" width="118" height="64" rx="7" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.1"/>
+    <text x="71" y="102" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" font-weight="700" fill="#1F1E1C">三层扩展资产</text>
+    <text x="71" y="117" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">Tool (90+ 内置)</text>
+    <text x="71" y="130" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">Skill · SubAgent</text>
+    <text x="71" y="142" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.6" fill="#6E6B64">内置 &lt; 租户 &lt; Agent</text>
+
+    <rect x="138" y="84" width="118" height="64" rx="7" fill="#F2EEFD" stroke="#6D4DC7" stroke-width="1.1"/>
+    <text x="197" y="102" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" font-weight="700" fill="#4E3596">共享 Pod 隔离链</text>
+    <text x="197" y="117" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">TenantContext</text>
+    <text x="197" y="130" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">AssetResolver</text>
+    <text x="197" y="142" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">StorageProvider</text>
+  </g>
+
+  <!-- Arrow Zone 2 -> Zone 3 -->
+  <line x1="570" y1="224" x2="598" y2="224" stroke="#B83B35" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-crimson)"/>
+
+  <!-- Zone 3: Sandbox Runtime -->
+  <g transform="translate(602, 146)">
+    <rect width="180" height="160" rx="12" fill="#EAE7DF"/>
+    <rect x="12" y="12" width="102" height="20" rx="10" fill="#B83B35"/>
+    <text x="63" y="25.5" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" font-weight="700" fill="#FFFFFF">沙箱层 · 容器</text>
+    <text x="122" y="25.5" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10" font-weight="700" fill="#1F1E1C">Runtime</text>
+
+    <rect x="12" y="42" width="156" height="48" rx="7" fill="#FBEAE9" stroke="#B83B35" stroke-width="1.2"/>
+    <text x="90" y="60" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#9F2B2B">按需 Spawn 秒级容器</text>
+    <text x="90" y="75" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">仅执行租户 Tool / Skill 脚本</text>
+
+    <rect x="12" y="98" width="156" height="50" rx="7" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.1"/>
+    <text x="90" y="116" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" font-weight="700" fill="#1F1E1C">job_id 最小隔离单元</text>
+    <text x="90" y="131" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">执行完立即销毁</text>
+    <text x="90" y="143" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.8" fill="#6E6B64">可扩展 gVisor / Firecracker</text>
+  </g>
+
+  <!-- Bottom Session Partition Strip -->
+  <rect x="38" y="320" width="744" height="38" rx="9" fill="#FAF9F5" stroke="#D6D2C7" stroke-width="1.2"/>
+  <circle cx="58" cy="339" r="4.5" fill="#1B7F5C"/>
+  <text x="72" y="343" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#1F1E1C">最小运行单元契约：</text>
+  <text x="174" y="343" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.2" fill="#5C5A54">Session = 租户级 Agent 定义 + 用户级上下文，运行产物落盘于</text>
+  <text x="488" y="343" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#24548A">sessions/{tid}/{aid}/{sid}/</text>
+</svg>

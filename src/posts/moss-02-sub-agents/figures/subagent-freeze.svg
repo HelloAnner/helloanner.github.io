@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" width="820" height="380">
+  <defs>
+    <marker id="arr-m2" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="380" fill="#E8E5DC"/>
+  <rect x="16" y="16" width="788" height="348" rx="14" fill="#FAF9F5"/>
+
+  <text x="38" y="46" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">子智能体委派架构：三种身份、创建即冻结与跨 Pod 数据库调度</text>
+  <text x="782" y="46" text-anchor="end" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="10.2" fill="#6E6B64">显式上下文交接 · 数据库唯一事实源</text>
+  <line x1="38" y1="58" x2="782" y2="58" stroke="#E4E0D6" stroke-width="1"/>
+
+  <!-- Left: 3 Identities -->
+  <g transform="translate(38, 76)">
+    <rect width="214" height="214" rx="12" fill="#EAE7DF"/>
+    <text x="14" y="24" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">① 主 Agent 显式委派</text>
+    <text x="14" y="38" font-family="JetBrains Mono, monospace" font-size="9" fill="#6E6B64">task(identity, context)</text>
+
+    <rect x="12" y="50" width="190" height="46" rx="8" fill="#EAF2FB" stroke="#3B76B8" stroke-width="1.2"/>
+    <text x="22" y="68" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#1F1E1C">分身 · derived</text>
+    <text x="22" y="84" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">继承主能力，剔除敏感工具</text>
+
+    <rect x="12" y="104" width="190" height="46" rx="8" fill="#F2EEFD" stroke="#6D4DC7" stroke-width="1.2"/>
+    <text x="22" y="122" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#4E3596">专家 · professional</text>
+    <text x="22" y="138" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">注册中心发布，空工具即无工具</text>
+
+    <rect x="12" y="158" width="190" height="46" rx="8" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.2"/>
+    <text x="22" y="176" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#145C42">伙伴 · main</text>
+    <text x="22" y="192" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">独立主 Agent，零继承调用方</text>
+  </g>
+
+  <line x1="252" y1="183" x2="282" y2="183" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arr-m2)"/>
+
+  <!-- Middle: Freeze Snapshot in PostgreSQL -->
+  <g transform="translate(286, 76)">
+    <rect width="234" height="214" rx="12" fill="#FFFFFF" stroke="#24548A" stroke-width="1.5"/>
+    <rect x="12" y="12" width="210" height="28" rx="7" fill="#EBF2FA"/>
+    <text x="117" y="30" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#24548A">② 创建即冻结 · PostgreSQL</text>
+
+    <text x="16" y="58" font-family="JetBrains Mono, monospace" font-size="9.6" font-weight="700" fill="#1F1E1C">agent_run_snapshot</text>
+    <g font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.6" fill="#5C5A54">
+      <text x="16" y="78">▪ delegation_prompt_overlay（非主词）</text>
+      <text x="16" y="96">▪ tool_policy_snapshot（三重权限交集）</text>
+      <text x="16" y="114">▪ skill / model / max_iterations</text>
+      <text x="16" y="132">▪ snapshot_hash（防运行中配置漂移）</text>
+    </g>
+
+    <rect x="14" y="148" width="206" height="54" rx="8" fill="#FAF9F5" stroke="#D6D2C7" stroke-width="1.1"/>
+    <text x="117" y="167" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="700" fill="#1B7F5C">FOR UPDATE SKIP LOCKED</text>
+    <text x="117" y="183" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">心跳续租 + 单调 Fencing Token</text>
+    <text x="117" y="196" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9" fill="#6E6B64">加密 Checkpoint 跨 Pod 接力续跑</text>
+  </g>
+
+  <line x1="520" y1="183" x2="550" y2="183" stroke="#6E6B64" stroke-width="1.4" marker-end="url(#arr-m2)"/>
+
+  <!-- Right: Worker Execution & Delivery -->
+  <g transform="translate(554, 76)">
+    <rect width="228" height="214" rx="12" fill="#EAE7DF"/>
+    <text x="14" y="24" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">③ 任意 Worker 执行与交付</text>
+    <text x="14" y="38" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#6E6B64">创建者 Pod 宕机也不丢任务</text>
+
+    <rect x="12" y="50" width="204" height="68" rx="8" fill="#FFFFFF" stroke="#9C978B" stroke-width="1.1"/>
+    <text x="22" y="69" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#1F1E1C">稳定外壳 + 开放正文</text>
+    <text x="22" y="85" font-family="JetBrains Mono, monospace" font-size="8.8" fill="#5C5A54">outcome · quality · summary</text>
+    <text x="22" y="99" font-family="JetBrains Mono, monospace" font-size="8.8" fill="#5C5A54">evidence · artifacts · data{}</text>
+    <text x="22" y="112" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.8" fill="#6E6B64">超长结果自动归档为文件指针</text>
+
+    <rect x="12" y="128" width="204" height="74" rx="8" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.2"/>
+    <text x="22" y="147" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#145C42">跨 Pod 产物交付通道</text>
+    <text x="22" y="164" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#1B7F5C">MinIO 对象存储 + file_session_refs</text>
+    <text x="22" y="179" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">父会话只见带鉴权的文件事实</text>
+    <text x="22" y="193" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.2" fill="#5C5A54">零本地路径依赖</text>
+  </g>
+
+  <!-- Bottom Safety Wall Lollipops -->
+  <g transform="translate(38, 304)">
+    <rect width="744" height="44" rx="9" fill="#FBEAE9" stroke="#B83B35" stroke-width="1.1"/>
+    <circle cx="22" cy="22" r="5" fill="#B83B35"/>
+    <text x="36" y="20" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#9F2B2B">安全硬墙（身份授权 ∩ 运行时 Profile ∩ Worker 实现）：</text>
+    <text x="348" y="20" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10" fill="#5C5A54">禁止递归委派 · 禁止动态搜工具 · 禁止裸跑 Shell/浏览器</text>
+    <text x="36" y="36" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.5" fill="#6E6B64">总闸 admission.accept_new_delegations 关闭时仅拒绝新委派，存量任务平滑跑到终态</text>
+  </g>
+</svg>

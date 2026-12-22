@@ -1,0 +1,88 @@
+{
+  "site_title": "Anner · 工程与研究笔记",
+  "site_url": "https://helloanner.github.io",
+  "author": {
+    "name": "Anner",
+    "role": "后端架构师 / AI Agent 工程实践者",
+    "org": "帆软 · 后端研发 / AI 工程",
+    "avatar": "assets/avatar.png",
+    "github": "https://github.com/HelloAnner",
+    "email": "helloanner@gmail.com",
+    "wechat_id": "",
+    "wechat_note": "如果你也在做企业级 AI Agent 平台、智能问数或后端系统架构，欢迎扫码加微信交流（备注来意即可）。也欢迎企业级 AI 工程咨询与同业探讨。",
+    "wechat_caption": "微信扫码交流 · 备注来意"
+  },
+  "hero": {
+    "eyebrow": "SYSTEMS & AI AGENT ENGINEERING",
+    "headline": "把复杂系统拆到机制层，把真实工程写成可复用的专著。",
+    "subheadline": "这里记录我在企业级 AI Agent 平台、智能问数（Text-to-SQL）、上下文记忆架构与后端性能治理一线的系统设计、论文深潜与真实踩坑边界。",
+    "principles": [
+      {
+        "title": "第一性原理与机制透明",
+        "body": "穿透框架包装与概念名词，落到真实的数据结构、数学算子、协议边界、延迟账单与失败模式。"
+      },
+      {
+        "title": "把 Agent 当操作系统做",
+        "body": "大模型每半年迭代一代，真正沉淀下来的护城河是隔离、快照、状态边界与可回放的工程底座。"
+      },
+      {
+        "title": "高密度长文与矢量表达",
+        "body": "用精排专著的标准写每一篇技术文章与调研，配原生矢量机制图与可验证数据，拒绝二手泛泛而谈。"
+      }
+    ],
+    "currently": [
+      {
+        "label": "构建 <strong>Moss / Corevo</strong> 企业级 Agent 平台",
+        "meta": "2026 — NOW",
+        "href": "projects/moss/"
+      },
+      {
+        "label": "构建 <strong>Northline</strong> 智能问数（Text-to-SQL）",
+        "meta": "AI + DATA",
+        "href": "projects/northline/"
+      },
+      {
+        "label": "帆软 · 后端研发与 AI 工程架构",
+        "meta": "SINCE 2020",
+        "href": ""
+      }
+    ]
+  },
+  "experience": [
+    {
+      "period": "2026 — NOW",
+      "title": "Moss / Corevo Agent 平台",
+      "summary": "Agent 内核无状态化、SaaS 多租户隔离、Tool / Skill / 子 Agent 扩展体系、全沙箱执行模型与 MCP 集成。"
+    },
+    {
+      "period": "2026 — NOW",
+      "title": "Northline 智能问数",
+      "summary": "三角色 Master Agent 路由、Text-to-SQL 链路、Schema Linking RAG 与动态上下文注入。"
+    },
+    {
+      "period": "2025",
+      "title": "公式 / JS 智能助手",
+      "summary": "RAG 公式知识库 + DAG 编排，准确率 4.7/5，系统错误率降至 1.0%。"
+    },
+    {
+      "period": "2025",
+      "title": "报表资产向量检索",
+      "summary": "Embedding + Lucene 混合检索，支持报表数据问数与可视化操作。"
+    },
+    {
+      "period": "2025",
+      "title": "知识库与性能专项",
+      "summary": "企业客户问题知识库融合 RAG + KG；治理 Redis 大 key、复杂 SQL、LDAP 登录性能等生产瓶颈。"
+    },
+    {
+      "period": "2024",
+      "title": "研发效能 & AI 工具链",
+      "summary": "JiraAIFlow 客户问题 AI 分析、Tag Flow 自动标签流转、KMS 发布与评测机器人。"
+    },
+    {
+      "period": "2020 — 2023",
+      "title": "平台后端研发",
+      "summary": "负责用户、权限、定时调度核心模块；推进平台性能治理、JDK21 适配及研发文档沉淀。"
+    }
+  ]
+}

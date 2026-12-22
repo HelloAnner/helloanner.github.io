@@ -1,0 +1,747 @@
+/* ==========================================================================
+   MONOGRAPH ARTICLE DESIGN SYSTEM (1:1 Native HTML+SVG Twin of print-study-pdf)
+   Pure gallery-white reading canvas, crisp serif prose, sans headings,
+   two-tone steel-navy rules, frameless Warm-Stone SVG figures, split dossiers,
+   light-header code blocks, booktabs tables, KaTeX math & bottom WeChat card.
+   ========================================================================== */
+
+body.page-article {
+  background: var(--bg-paper);
+}
+
+/* Subtle top reading progress hairline */
+.read-progress {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  z-index: 95;
+  height: 2px;
+  width: 0;
+  background: var(--accent-navy);
+  transition: width 0.08s linear;
+}
+
+/* Main two-column reading shell */
+.mono-shell {
+  max-width: var(--mono-max);
+  margin: 0 auto;
+  padding: 44px 32px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, var(--mono-body)) minmax(210px, var(--mono-rail));
+  gap: 60px;
+  align-items: start;
+}
+
+.mono-main {
+  min-width: 0;
+}
+
+/* ---------- Editorial Masthead (Exact PDF Page 1 Style) ---------- */
+.mono-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.mono-breadcrumb a:hover {
+  color: var(--accent-navy);
+}
+
+.mono-breadcrumb .sep {
+  color: var(--ink-faint);
+}
+
+.mono-masthead {
+  margin-bottom: 30px;
+}
+
+.mono-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-navy);
+}
+
+.mono-title {
+  margin: 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.mono-subtitle {
+  margin: 0 0 14px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.mono-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.mono-meta-dot {
+  color: var(--ink-faint);
+}
+
+.mono-meta a {
+  color: var(--accent-navy);
+  font-weight: 500;
+}
+
+.mono-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Two-tone masthead horizontal rule (26mm navy + whisper hairline) */
+.mono-rule {
+  height: 1.5px;
+  background: linear-gradient(
+    to right,
+    var(--accent-navy) 0,
+    var(--accent-navy) 98px,
+    var(--line-hair) 98px,
+    var(--line-hair) 100%
+  );
+}
+
+/* ---------- Opening Leadbox (Exact PDF Page 1 Left-Bar Abstract) ---------- */
+.mono-lead {
+  margin: 26px 0 32px;
+  padding: 2px 0 2px 20px;
+  border-left: 2.5px solid var(--accent-navy);
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.86;
+  color: var(--ink-secondary);
+}
+
+.mono-lead p {
+  margin: 0;
+}
+
+.mono-lead p + p {
+  margin-top: 12px;
+}
+
+/* ---------- Prose Typography ---------- */
+.mono-prose {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.86;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.mono-prose > p {
+  margin: 0 0 1.05em;
+}
+
+.mono-prose strong {
+  font-weight: 700;
+  color: var(--ink-heading);
+}
+
+.mono-prose em {
+  font-style: italic;
+}
+
+.mono-prose a {
+  color: var(--accent-navy);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-navy) 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.16s ease;
+}
+
+.mono-prose a:hover {
+  text-decoration-color: var(--accent-navy);
+}
+
+/* Section Headings: 01 Title + two-tone short rule */
+.mono-prose h2 {
+  position: relative;
+  margin: 2.35em 0 0.85em;
+  padding-bottom: 10px;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: var(--ink-heading);
+  scroll-margin-top: calc(var(--topbar-h) + 22px);
+}
+
+.mono-prose h2::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--accent-navy) 0,
+    var(--accent-navy) 52px,
+    var(--line-hair) 52px,
+    var(--line-hair) 100%
+  );
+}
+
+.sec-num {
+  display: inline-block;
+  margin-right: 10px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--accent-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-prose h3 {
+  position: relative;
+  margin: 1.75em 0 0.65em;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-heading);
+  scroll-margin-top: calc(var(--topbar-h) + 22px);
+}
+
+.mono-prose h4 {
+  margin: 1.4em 0 0.45em;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--accent-navy);
+}
+
+.heading-anchor {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-faint);
+  text-decoration: none !important;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.mono-prose h2:hover .heading-anchor,
+.mono-prose h3:hover .heading-anchor,
+.heading-anchor:focus {
+  opacity: 1;
+}
+
+.heading-anchor:hover {
+  color: var(--accent-navy);
+}
+
+/* Editorial Square-Bullet Lists (Matching PDF) */
+.mono-prose ul {
+  margin: 0.9em 0 1.15em;
+  padding-left: 1.35em;
+  list-style: none;
+}
+
+.mono-prose ul > li {
+  position: relative;
+  margin-bottom: 0.55em;
+}
+
+.mono-prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1em;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  background: var(--accent-navy);
+}
+
+.mono-prose ol {
+  margin: 0.9em 0 1.15em;
+  padding-left: 1.5em;
+}
+
+.mono-prose ol > li {
+  margin-bottom: 0.55em;
+}
+
+.mono-prose ol > li::marker {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  color: var(--accent-navy);
+}
+
+/* Quiet Editorial Blockquote */
+.mono-prose blockquote {
+  margin: 1.5em 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2.5px solid var(--accent-navy);
+  color: var(--ink-secondary);
+  font-style: normal;
+}
+
+.mono-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Inline Code */
+.mono-prose :not(pre) > code {
+  padding: 1.5px 5.5px;
+  border-radius: 4px;
+  background: var(--bg-inline-code);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: var(--ink-primary);
+}
+
+/* ---------- Light-Header Code Blocks (Exact PDF Page 4 Style) ---------- */
+.code-figure {
+  margin: 1.4em 0 1.6em;
+  border: 1px solid var(--line-code);
+  border-radius: 8px;
+  background: var(--bg-code);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--bg-code-head);
+  border-bottom: 1px solid var(--line-code);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-heading);
+}
+
+.code-copy-btn {
+  padding: 2px 9px;
+  border: 1px solid var(--line-table);
+  border-radius: 4px;
+  background: var(--bg-paper);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.code-copy-btn:hover {
+  border-color: var(--accent-navy);
+  color: var(--accent-navy);
+}
+
+.code-figure pre,
+.mono-prose .codehilite pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink-primary);
+  background: transparent;
+}
+
+/* Pygments calm light/dark token mapping */
+.codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .cs { color: var(--hl-comment); font-style: italic; }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kp, .codehilite .kr, .codehilite .kt { color: var(--hl-keyword); font-weight: 500; }
+.codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sb, .codehilite .sc, .codehilite .sd, .codehilite .se { color: var(--hl-string); }
+.codehilite .m, .codehilite .mi, .codehilite .mf, .codehilite .mh, .codehilite .mo { color: var(--hl-number); }
+.codehilite .nf, .codehilite .nc, .codehilite .nb { color: var(--hl-func); }
+.codehilite .nt, .codehilite .na, .codehilite .nd { color: var(--hl-attr); }
+.codehilite .o, .codehilite .ow { color: var(--hl-operator); }
+
+/* ---------- Frameless Warm-Stone SVG Figures ---------- */
+.mono-figure {
+  margin: 1.85em 0 2em;
+}
+
+.mono-figure-media {
+  cursor: zoom-in;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mono-figure-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+[data-theme="dark"] .mono-figure-media img {
+  filter: brightness(0.93) contrast(1.02);
+}
+
+.mono-figure figcaption {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.fig-label {
+  font-weight: 700;
+  color: var(--accent-navy);
+  margin-right: 6px;
+}
+
+/* ---------- Split Figure + Paper/Mechanism Dossier (Exact PDF Page 4) ---------- */
+.mono-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: start;
+  margin: 1.6em 0 1.85em;
+}
+
+.mono-split-media figure {
+  margin: 0;
+}
+
+.mono-split-media .mono-figure-media {
+  border: 1px solid var(--line-subtle);
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+.mono-split-media figcaption {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.mono-split-body {
+  min-width: 0;
+  font-size: 15.5px;
+  line-height: 1.78;
+}
+
+.mono-split-body h4 {
+  margin: 0 0 10px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-navy);
+}
+
+.mono-split-body p {
+  margin: 0 0 10px;
+}
+
+.mono-split-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Editorial Booktabs Tables (Exact PDF Page 1 Style) ---------- */
+.mono-table-wrap {
+  margin: 1.6em 0 1.9em;
+}
+
+.mono-table-caption {
+  margin: 0 0 9px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mono-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.58;
+  border-top: 1.5px solid var(--line-strong);
+  border-bottom: 1.5px solid var(--line-strong);
+}
+
+.mono-prose thead th {
+  padding: 10px 12px;
+  background: var(--bg-table-head);
+  border-bottom: 1px solid var(--line-table);
+  font-weight: 650;
+  text-align: left;
+  color: var(--ink-heading);
+  white-space: nowrap;
+}
+
+.mono-prose tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-subtle);
+  vertical-align: top;
+  color: var(--ink-primary);
+}
+
+.mono-prose tbody td:first-child {
+  white-space: nowrap;
+}
+
+.mono-prose tbody tr:nth-child(even) {
+  background: var(--bg-table-zebra);
+}
+
+.mono-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- KaTeX Math Styling ---------- */
+.math-block {
+  margin: 1.3em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.katex-display {
+  margin: 0 !important;
+}
+
+/* ---------- Bottom WeChat Card + Article Pager ---------- */
+.mono-after {
+  margin-top: 52px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line-hair);
+}
+
+.mono-pager {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-subtle);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.pager-link {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--line-hair);
+  border-radius: 8px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.pager-link:hover {
+  border-color: var(--accent-navy);
+  background: var(--bg-page);
+}
+
+.pager-link.next {
+  text-align: right;
+}
+
+.pager-dir {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.pager-title {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-heading);
+}
+
+/* ---------- Sticky Right Rail (Series + TOC) ---------- */
+.mono-rail {
+  position: sticky;
+  top: calc(var(--topbar-h) + 28px);
+  max-height: calc(100vh - var(--topbar-h) - 52px);
+  overflow-y: auto;
+  padding-left: 22px;
+  border-left: 1px solid var(--line-subtle);
+  font-family: var(--font-sans);
+  scrollbar-width: thin;
+}
+
+.rail-section + .rail-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.rail-heading {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.toc-list,
+.series-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list li {
+  margin-bottom: 6px;
+}
+
+.toc-list li.toc-h3 {
+  padding-left: 12px;
+}
+
+.toc-list a {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-muted);
+  transition: color 0.14s ease;
+}
+
+.toc-list a:hover,
+.toc-list a.is-active {
+  color: var(--accent-navy);
+  font-weight: 600;
+}
+
+.series-list li {
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+
+.series-list a {
+  color: var(--ink-secondary);
+}
+
+.series-list a:hover {
+  color: var(--accent-navy);
+}
+
+.series-list li.is-current {
+  font-weight: 650;
+  color: var(--ink-heading);
+}
+
+.series-back {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-heading);
+}
+
+.series-back:hover {
+  color: var(--accent-navy);
+}
+
+/* Mobile collapsible TOC */
+.mobile-toc {
+  display: none;
+  margin: 0 0 24px;
+  border: 1px solid var(--line-hair);
+  border-radius: 8px;
+  background: var(--bg-page);
+}
+
+.mobile-toc summary {
+  padding: 11px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-heading);
+  cursor: pointer;
+}
+
+.mobile-toc .toc-list {
+  padding: 4px 16px 14px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+/* ---------- Responsive Monograph Layout ---------- */
+@media (max-width: 1040px) {
+  .mono-shell {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 780px;
+    gap: 0;
+  }
+  .mono-rail {
+    display: none;
+  }
+  .mobile-toc {
+    display: block;
+  }
+}
+
+@media (max-width: 720px) {
+  .mono-shell {
+    padding: 28px 20px 56px;
+  }
+  .mono-prose {
+    font-size: 16px;
+    line-height: 1.82;
+  }
+  .mono-lead {
+    padding-left: 15px;
+    font-size: 15.5px;
+  }
+  .mono-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .mono-pager {
+    grid-template-columns: 1fr;
+  }
+  .pager-link.next {
+    text-align: left;
+  }
+}
+
+/* Print support */
+@media print {
+  .site-header, .read-progress, .mono-rail, .mobile-toc, .mono-pager, .code-copy-btn {
+    display: none !important;
+  }
+  .mono-shell {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+  }
+}

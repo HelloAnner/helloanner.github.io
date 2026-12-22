@@ -1,17 +1,23 @@
 # AGENTS.md
 
-## 项目理念
-- Anner 的个人作品集站点（https://helloanner.github.io/）：纯静态、无框架，`python3 build.py` 构建到 `dist/`，push 后由 GitHub Actions 自动部署。
-- 内容分两类：主页（克制的编辑部式作品集）与项目「指南」——每个项目一本书，按章节递进叙述（背景意义 → 机制 → 实现 → 边界教训）。
-- 内容必须忠于真实经历；内部信息（内网链接、客户名、内部单号）一律抽象化后才能发布。
+## 项目定位
+- Anner 的个人工程与研究数字出版物（https://helloanner.github.io/）：纯静态、无重型框架，`python3 build.py` 构建到 `dist/`，推送 `main` 后由 GitHub Actions 自动部署到 GitHub Pages。
+- 内容必须忠于真实经历与可核验研究；内部信息（内网链接、客户名、内部单号）一律抽象化后发布，绝不虚构数据或结论。
 
-## 布局理念
-- 主页：`src/index.template.html` + `src/partials/*` + `src/styles.css`，保持现有风格，不随意改版；项目卡片链接到对应指南页。主页自带明暗跟随系统主题（右上角切换按钮）。
-- 指南：`src/projects/<book>/` 下放 `book.json`（title / intro）与章节 `NN-slug.md`（front matter：title / eyebrow / tldr / date）。
-- 产物在 `dist/projects/<book>/`：`index.html` 是独立的指南目录页（章节列表 + 各章小节锚点，对标 simonwillison.net 的 guide index）；每章一个独立页面，面包屑「作品集 > 书名」，右侧边栏为本书章节列表（当前章加粗），文尾上一章/下一章导航。
+## 信息架构与目录契约
+- `src/site.json`：全局定位、个人理念、Currently 列表、联系方式、履历归档与微信二维码尾签文案。
+- `src/collections/<slug>/collection.json`：统一管理 **工程项目（`type: "project"`）** 与 **研究主题（`type: "topic"`）**，自动编排进首页 Anthropic Research 风格非对称三栏网格，并生成独立的 `/projects/<slug>/` 或 `/topics/<slug>/` 多文章专题页。
+- `src/posts/<dir>/index.md` + `figures/`：每篇文章独立目录，自动进入对应专题页与首页按时间倒序文章流。
+- `src/assets/wechat-qr.png`：全站统一微信二维码图片（放入 `.png`/`.jpg`/`.webp` 后构建器自动优先替换默认占位图 `wechat-qr.svg`，无需改代码）。
 
-## 风格理念
-- 全部指南页共用唯一公共模块 `src/article/article.css` + `article.js`，1:1 复刻 simonwillison.net 指南设计系统：Helvetica Neue 16px/1.45、940px 布局（560px 正文 + 280px 侧栏）、顶部 smallhead 与页尾为与主页一致的纸墨风（页面底色 + 1px 发丝线 + 墨色文字，不用 SW 的紫色渐变）、蓝色下划线链接（悬停变虚线、已访问变紫）、Pygments GitHub 配色代码高亮（codehilite）、内容小节标题为加粗正文大小并带 # 锚点、暗色主题底色 #1a1a2e。
-- 主题三态切换（auto → light → dark）：默认 auto 跟随系统 prefers-color-scheme；手动选择写入 localStorage "theme" 并设置 `data-theme` 属性；切换按钮在页尾（与 SW 一致）。必须声明 color-scheme，避免浏览器强制暗色转换的渲染瑕疵。
-- 新文章只写 Markdown，不做页面级样式定制：`##` 小节自动带锚点 id 并进入指南目录页；围栏代码块走 Pygments 高亮；`>` 引用为紫色左边条；GFM 表格；`![alt](src)` → figure + figcaption；插图放 `src/projects/<book>/images/`。
-- 静态资源 URL 带内容哈希版本号防缓存。本地构建依赖 `python3 -m pip install markdown pygments`（CI 已含）。修改后及时 build 验证、commit 并 push。
+## 风格与写作规范（Warm-Stone Editorial）
+- **统一设计系统**：`src/styles/tokens.css`（Warm-Stone 暖石亮色为默认主视觉，可选暖炭暗色）、`site.css`（首页与专题编辑部网格）、`monograph.css`（1:1 原生 HTML + SVG 复刻 `print-study-pdf` 专著风格）。
+- **增强 Markdown 语法**：
+  - `:::lead ... :::`：左竖线开篇导语块
+  - `:::figure src="figures/xxx.svg" label="图 1" caption="..." :::`：Warm-Stone 无框矢量图解（点击灯箱放大）
+  - `:::split image="figures/xxx.png" label="原图 1：" caption="..." ... :::`：左图右档案双栏块
+  - `:::table label="表 1" caption="..." ... :::`：带编号表题的出版级三线表
+  - ```` ```lang title="标题" ````：浅灰顶条 + 一键复制代码块
+  - `$...$` / `$$...$$`：KaTeX 原生数学公式
+- **每篇文章底部自动挂载微信二维码名片**（`build_wechat_colophon`），无需在 Markdown 里重复手写。
+- 本地构建依赖：`python3 -m pip install markdown pygments`。修改后运行 `python3 build.py` 验证并通过浏览器视觉检查。

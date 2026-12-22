@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 355" width="820" height="355">
+  <defs>
+    <marker id="arr-b2" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#6E6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 8" refX="8.5" refY="4" markerWidth="6.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1 L8.5,4 L1,7" fill="none" stroke="#1B7F5C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="355" fill="#E8E5DC"/>
+  <rect x="16" y="16" width="788" height="323" rx="14" fill="#FAF9F5"/>
+
+  <text x="38" y="46" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="13.5" font-weight="700" fill="#1F1E1C">Zep / Graphiti 双时间轴（Bi-Temporal）冲突软失效机制</text>
+  <text x="782" y="46" text-anchor="end" font-family="Helvetica Neue, Inter, PingFang SC, sans-serif" font-size="10.2" fill="#6E6B64">保留历史审计轨迹 · 彻底根治新旧口径并排召回</text>
+  <line x1="38" y1="58" x2="782" y2="58" stroke="#E4E0D6" stroke-width="1"/>
+
+  <!-- Left Zone: Bi-Temporal Axis Explanation -->
+  <g transform="translate(38, 76)">
+    <rect width="234" height="238" rx="12" fill="#EAE7DF"/>
+    <text x="16" y="26" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">四时间戳边契约（Edge Schema）</text>
+
+    <rect x="14" y="42" width="206" height="74" rx="8" fill="#EAF2FB" stroke="#3B76B8" stroke-width="1.2"/>
+    <text x="24" y="61" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#24548A">事件有效轴 T（Valid Time）</text>
+    <text x="24" y="79" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#1F1E1C">t_valid   : 现实何时生效</text>
+    <text x="24" y="96" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#1F1E1C">t_invalid : 现实何时失效</text>
+    <text x="24" y="110" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.6" fill="#5C5A54">回答「2025 年 6 月那笔账按哪版规则」</text>
+
+    <rect x="14" y="128" width="206" height="74" rx="8" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.2"/>
+    <text x="24" y="147" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#145C42">系统入库轴 T'（Transaction）</text>
+    <text x="24" y="165" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#1F1E1C">t_created : 系统何时写入</text>
+    <text x="24" y="182" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#1F1E1C">t_expired : 系统何时被覆写</text>
+    <text x="24" y="196" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.6" fill="#5C5A54">允许乱序补录事件且保留完整审计链</text>
+
+    <text x="117" y="224" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.4" font-weight="700" fill="#B83B35">绝不物理 DELETE · 仅打 t_invalid 软失效</text>
+  </g>
+
+  <!-- Right Zone: Live Conflict Resolution Timeline -->
+  <g transform="translate(292, 76)">
+    <rect width="490" height="238" rx="12" fill="#FFFFFF" stroke="#D6D2C7" stroke-width="1.2"/>
+    <text x="20" y="26" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#1F1E1C">实战走查：差旅标准变更时的旧边自动软失效</text>
+
+    <!-- Subject Node -->
+    <rect x="20" y="96" width="112" height="52" rx="9" fill="#FAF9F5" stroke="#1F1E1C" stroke-width="1.4"/>
+    <text x="76" y="118" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#1F1E1C">一线城市差旅</text>
+    <text x="76" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#6E6B64">Entity: Policy</text>
+
+    <!-- Old Edge (Soft Invalidated) -->
+    <path d="M 132 108 C 178 108, 180 76, 226 76" fill="none" stroke="#B83B35" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="230" y="48" width="240" height="64" rx="9" fill="#FBEAE9" stroke="#B83B35" stroke-width="1.2"/>
+    <text x="244" y="67" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#9F2B2B">旧事实边：酒店上限 600 元/晚（已失效）</text>
+    <text x="244" y="84" font-family="JetBrains Mono, monospace" font-size="9" fill="#5C5A54">t_valid: 2025-01-01  →  t_invalid: 2026-01-01</text>
+    <text x="244" y="100" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.8" fill="#9F2B2B">当前检索自动过滤，仅历史回溯查询可见</text>
+
+    <!-- New Edge (Active) -->
+    <path d="M 132 136 C 178 136, 180 166, 226 166" fill="none" stroke="#1B7F5C" stroke-width="2" marker-end="url(#arr-em)"/>
+    <rect x="230" y="132" width="240" height="64" rx="9" fill="#E4F2EC" stroke="#1B7F5C" stroke-width="1.4"/>
+    <text x="244" y="151" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#145C42">新事实边：酒店上限 850 元/晚（生效中）</text>
+    <text x="244" y="168" font-family="JetBrains Mono, monospace" font-size="9" fill="#1F1E1C">t_valid: 2026-01-01  →  t_invalid: NULL</text>
+    <text x="244" y="184" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="8.8" fill="#1B7F5C">热路径默认 WHERE t_invalid IS NULL 精准命中</text>
+
+    <!-- Comparison Callout Strip -->
+    <rect x="20" y="206" width="450" height="22" rx="6" fill="#FAF9F5"/>
+    <text x="245" y="220.5" text-anchor="middle" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="9.4" fill="#5C5A54">对比扁平向量 RAG：两者余弦分 0.89 vs 0.88 并排进窗，LLM 极易按旧口径错答</text>
+  </g>
+</svg>

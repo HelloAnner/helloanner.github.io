@@ -1,309 +1,1222 @@
 #!/usr/bin/env python3
 """
-Static site builder for helloanner.github.io.
+Static site builder for helloanner.github.io (Warm-Stone Editorial Edition).
 
-Two kinds of output:
-1. Homepage — src/index.template.html with {{PARTIAL:name}} placeholders
-   filled from src/partials/<name>.html; src/styles.css copied as-is.
-2. Books — src/projects/<book>/ holds a book.json plus Markdown chapters
-   (NN-slug.md with YAML-ish front matter). Every book gets a guide-style
-   index page (dist/projects/<book>/index.html, listing chapters and their
-   sections) and one page per chapter, all rendered with the shared article
-   module (src/article/article.css + article.js) — a 1:1 replica of the
-   simonwillison.net guide design system, so every article on the site shares
-   exactly the same typography, colors, light/dark theme and code rendering.
+Architecture:
+  - src/site.json                 Global identity, philosophy, currently, experience, WeChat colophon
+  - src/collections/<slug>/       Unified Projects (type="project") & Topics (type="topic")
+      collection.json             Metadata, homepage editorial grid slot, cover illustration
+  - src/posts/<dir>/              Articles & deep monographs
+      index.md                    Enhanced Markdown (:::lead, :::split, :::figure, :::table, code title, KaTeX)
+      figures/*                   Warm-Stone native SVGs & original paper visuals
+  - src/styles/                   tokens.css, site.css, monograph.css
+  - src/scripts/                  site.js
+  - src/assets/                   avatar.png, wechat-qr.(png|jpg|webp|svg), illustrations/*.svg
+
+Outputs into dist/:
+  - index.html                    Homepage (Hero/Philosophy + Asymmetric 3-Col Grid + Chronological Stream)
+  - projects/<slug>/index.html    Project Hub (Anthropic Research Editorial Grid of project articles)
+  - topics/<slug>/index.html      Topic Hub (Anthropic Research Editorial Grid of topic articles)
+  - posts/<slug>/index.html       Monograph Reading Page (1:1 Native HTML+SVG twin of print-study-pdf + WeChat QR)
+  - feed.xml                      RSS 2.0 feed
 
 Requires: python3 -m pip install markdown pygments
 """
+
+from __future__ import annotations
 
 import hashlib
 import html as html_lib
 import json
 import re
+import shlex
 import shutil
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import markdown
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import TextLexer, get_lexer_by_name
+from pygments.util import ClassNotFound
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
-PARTIALS = SRC / "partials"
-ARTICLE = SRC / "article"
-PROJECTS = SRC / "projects"
+ASSETS = SRC / "assets"
+STYLES = SRC / "styles"
+SCRIPTS = SRC / "scripts"
+COLLECTIONS_DIR = SRC / "collections"
+POSTS_DIR = SRC / "posts"
 OUTPUT = ROOT / "dist"
 
-PARTIAL_PATTERN = re.compile(r"\{\{PARTIAL:([a-zA-Z0-9_-]+)\}\}")
+KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+KATEX_JS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+KATEX_AUTO = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
 
-MD_EXTENSIONS = ["fenced_code", "codehilite", "tables", "md_in_html", "toc"]
+GOOGLE_FONTS = (
+    "https://fonts.googleapis.com/css2?"
+    "family=Inter:wght@400;500;600;700&"
+    "family=JetBrains+Mono:wght@400;500&"
+    "family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&"
+    "display=swap"
+)
 
-THEME_INIT = """  <script>
-    (function() { // Apply theme immediately to prevent flash
-      const theme = localStorage.getItem('theme');
-      if (theme === 'light' || theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', theme);
-      }
+THEME_INIT_SCRIPT = """  <script>
+    (function() {
+      try {
+        if (localStorage.getItem("anner-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
     })();
   </script>"""
 
-THEME_TOGGLE = """<button id="theme-toggle" type="button" aria-label="Toggle theme">
-          <!-- Auto/System icon (default) -->
-          <svg id="icon-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2V4a8 8 0 1 0 0 16z"/></svg>
-          <!-- Light icon -->
-          <svg id="icon-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display:none"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/></svg>
-          <!-- Dark icon -->
-          <svg id="icon-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display:none"><path d="M10 7a7 7 0 0 0 12 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0 0 10 7zm-6 5a8 8 0 0 0 15.062 3.762A9 9 0 0 1 8.238 4.938 7.999 7.999 0 0 0 4 12z"/></svg>
+THEME_BTN = """<button id="theme-toggle" class="theme-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         </button>"""
 
-HEAD_TEMPLATE = """<head>
+
+def esc(text: Any) -> str:
+    return html_lib.escape(str(text or ""), quote=True)
+
+
+def asset_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+
+
+def detect_wechat_qr() -> str:
+    for ext in ("png", "jpg", "jpeg", "webp", "svg"):
+        if (ASSETS / f"wechat-qr.{ext}").exists():
+            return f"assets/wechat-qr.{ext}"
+    return "assets/wechat-qr.svg"
+
+
+# ---------------------------------------------------------------- front matter
+
+
+def parse_front_matter(raw: str) -> tuple[dict[str, Any], str]:
+    meta: dict[str, Any] = {}
+    if not raw.startswith("---"):
+        return meta, raw
+    end = raw.find("\n---", 3)
+    if end == -1:
+        return meta, raw
+    header = raw[3:end].strip()
+    body = raw[end + 4 :].lstrip("\n")
+    for line in header.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        key, _, val = line.partition(":")
+        key = key.strip()
+        val = val.strip()
+        if val.startswith("[") and val.endswith("]"):
+            inner = val[1:-1].strip()
+            meta[key] = [x.strip().strip('"').strip("'") for x in inner.split(",") if x.strip()]
+        elif val.lower() in ("true", "false"):
+            meta[key] = val.lower() == "true"
+        elif re.fullmatch(r"-?\d+", val):
+            meta[key] = int(val)
+        else:
+            meta[key] = val.strip('"').strip("'")
+    return meta, body
+
+
+def parse_attrs(attr_str: str) -> dict[str, str]:
+    attrs: dict[str, str] = {}
+    for m in re.finditer(r'([a-zA-Z0-9_-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s]+))', attr_str):
+        attrs[m.group(1)] = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
+    return attrs
+
+
+# ---------------------------------------------------------------- enhanced monograph markdown
+
+
+def highlight_code(code: str, lang: str, title: str = "") -> str:
+    lang_clean = (lang or "text").strip().lower()
+    try:
+        lexer = get_lexer_by_name(lang_clean) if lang_clean else TextLexer()
+    except ClassNotFound:
+        lexer = TextLexer()
+    formatter = HtmlFormatter(cssclass="codehilite")
+    highlighted = highlight(code, lexer, formatter)
+    label = title.strip() if title.strip() else lang_clean.upper()
+    return (
+        f'<div class="code-figure">'
+        f'<div class="code-head"><span>{esc(label)}</span>'
+        f'<button type="button" class="code-copy-btn">复制</button></div>'
+        f"{highlighted}</div>"
+    )
+
+
+def render_inline_md(text: str) -> str:
+    """Render inline markdown paragraph(s) while protecting math."""
+    html_out, _, _ = render_monograph_markdown(text, numbered=False, collect_toc=False)
+    return html_out
+
+
+def render_monograph_markdown(
+    text: str,
+    numbered: bool = True,
+    collect_toc: bool = True,
+) -> tuple[str, list[dict[str, Any]], bool]:
+    """
+    Transform enhanced Monograph Markdown into semantic HTML.
+    Returns (html_content, toc_items, has_math).
+    """
+    placeholders: dict[str, str] = {}
+    math_flag = False
+
+    def stash(html_fragment: str, prefix: str = "BLOCK") -> str:
+        key = f"@@MONO_{prefix}_{len(placeholders)}@@"
+        placeholders[key] = html_fragment
+        return f"\n\n{key}\n\n" if prefix == "BLOCK" else key
+
+    # 1. Extract fenced code blocks first (so ::: and $ inside code are untouched)
+    code_re = re.compile(r"^```([^\n]*)\n([\s\S]*?)^```\s*$", re.MULTILINE)
+
+    def repl_code(m: re.Match) -> str:
+        info = m.group(1).strip()
+        code = m.group(2)
+        lang = ""
+        title = ""
+        if info:
+            attrs = parse_attrs(info)
+            title = attrs.get("title", "")
+            first_tok = info.split()[0]
+            if "=" not in first_tok:
+                lang = first_tok
+        return stash(highlight_code(code, lang, title), "BLOCK")
+
+    text = code_re.sub(repl_code, text)
+
+    # 2. Custom :::figure (single-line directive)
+    fig_single_re = re.compile(r"^:::figure\s+([^\n]+?)\s*:::\s*$", re.MULTILINE)
+
+    def build_figure_html(attrs: dict[str, str]) -> str:
+        src = attrs.get("src", "")
+        label = attrs.get("label", "")
+        caption = attrs.get("caption", "")
+        alt = attrs.get("alt", caption or label)
+        zoom_cap = f"{label} {caption}".strip() if label else caption
+        cap_inner = ""
+        if label or caption:
+            lbl_html = f'<span class="fig-label">{esc(label)}</span>' if label else ""
+            cap_inner = f"<figcaption>{lbl_html}{esc(caption)}</figcaption>"
+        return (
+            f'<figure class="mono-figure">'
+            f'<div class="mono-figure-media" data-zoom-src="{esc(src)}" data-zoom-caption="{esc(zoom_cap)}">'
+            f'<img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
+            f"</div>{cap_inner}</figure>"
+        )
+
+    text = fig_single_re.sub(lambda m: stash(build_figure_html(parse_attrs(m.group(1))), "BLOCK"), text)
+
+    # 3. Custom :::lead ... :::
+    lead_re = re.compile(r"^:::lead\s*\n([\s\S]*?)^:::\s*$", re.MULTILINE)
+
+    def repl_lead(m: re.Match) -> str:
+        nonlocal math_flag
+        inner_html, _, inner_math = render_monograph_markdown(m.group(1).strip(), numbered=False, collect_toc=False)
+        if inner_math:
+            math_flag = True
+        return stash(f'<div class="mono-lead">{inner_html}</div>', "BLOCK")
+
+    text = lead_re.sub(repl_lead, text)
+
+    # 4. Custom :::split image="..." caption="..." ... :::
+    split_re = re.compile(r"^:::split([^\n]*)\n([\s\S]*?)^:::\s*$", re.MULTILINE)
+
+    def repl_split(m: re.Match) -> str:
+        nonlocal math_flag
+        attrs = parse_attrs(m.group(1))
+        img = attrs.get("image", "")
+        cap = attrs.get("caption", "")
+        label = attrs.get("label", "")
+        inner_html, _, inner_math = render_monograph_markdown(m.group(2).strip(), numbered=False, collect_toc=False)
+        if inner_math:
+            math_flag = True
+        zoom_cap = f"{label} {cap}".strip() if label else cap
+        lbl_html = f'<span class="fig-label">{esc(label)}</span>' if label else ""
+        cap_html = f"<figcaption>{lbl_html}{esc(cap)}</figcaption>" if (label or cap) else ""
+        html_out = (
+            f'<div class="mono-split">'
+            f'<div class="mono-split-media"><figure>'
+            f'<div class="mono-figure-media" data-zoom-src="{esc(img)}" data-zoom-caption="{esc(zoom_cap)}">'
+            f'<img src="{esc(img)}" alt="{esc(zoom_cap)}" loading="lazy">'
+            f"</div>{cap_html}</figure></div>"
+            f'<div class="mono-split-body">{inner_html}</div>'
+            f"</div>"
+        )
+        return stash(html_out, "BLOCK")
+
+    text = split_re.sub(repl_split, text)
+
+    # 5. Custom :::table label="..." caption="..." ... :::
+    table_block_re = re.compile(r"^:::table([^\n]*)\n([\s\S]*?)^:::\s*$", re.MULTILINE)
+
+    def repl_table_block(m: re.Match) -> str:
+        nonlocal math_flag
+        attrs = parse_attrs(m.group(1))
+        label = attrs.get("label", "")
+        cap = attrs.get("caption", "")
+        inner_html, _, inner_math = render_monograph_markdown(m.group(2).strip(), numbered=False, collect_toc=False)
+        if inner_math:
+            math_flag = True
+        lbl_html = f'<span class="fig-label">{esc(label)}</span>' if label else ""
+        cap_html = f'<p class="mono-table-caption">{lbl_html}{esc(cap)}</p>' if (label or cap) else ""
+        # inner_html already wraps <table> in table-scroll; avoid double wrapper
+        return stash(f'<div class="mono-table-wrap">{cap_html}{inner_html}</div>', "BLOCK")
+
+    text = table_block_re.sub(repl_table_block, text)
+
+    # 6. Protect display math $$...$$ and inline math $...$ before Markdown parsing
+    math_block_re = re.compile(r"\$\$([\s\S]+?)\$\$")
+
+    def repl_math_block(m: re.Match) -> str:
+        nonlocal math_flag
+        math_flag = True
+        return stash(f'<div class="math-block">$${m.group(1).strip()}$$</div>', "BLOCK")
+
+    text = math_block_re.sub(repl_math_block, text)
+
+    # Inline math: avoid currency like $5/$25 or $3--$15
+    math_inline_re = re.compile(r"(?<!\\)\$(?!\s)([^\$\n]+?)(?<!\s)\$")
+
+    def repl_math_inline(m: re.Match) -> str:
+        nonlocal math_flag
+        expr = m.group(1)
+        # Heuristic: skip plain currency numbers like $3 or $12.94
+        if re.fullmatch(r"[\d,.\s]+(?:[KMBkmb]|--|\+)?", expr):
+            return m.group(0)
+        math_flag = True
+        return stash(f'<span class="math-inline">${expr}$</span>', "INLINE")
+
+    text = math_inline_re.sub(repl_math_inline, text)
+
+    # 7. Render remaining Markdown
+    md = markdown.Markdown(extensions=["tables", "md_in_html", "sane_lists"])
+    rendered = md.convert(text)
+
+    # Wrap standalone tables in scrollable container (if not already wrapped)
+    rendered = re.sub(
+        r"<table>([\s\S]*?)</table>",
+        r'<div class="table-scroll"><table>\1</table></div>',
+        rendered,
+    )
+
+    # Standalone image paragraphs -> zoomable mono-figure
+    def repl_img_p(m: re.Match) -> str:
+        alt, src = m.group(1), m.group(2)
+        cap = f"<figcaption>{alt}</figcaption>" if alt else ""
+        return (
+            f'<figure class="mono-figure">'
+            f'<div class="mono-figure-media" data-zoom-src="{src}" data-zoom-caption="{esc(alt)}">'
+            f'<img src="{src}" alt="{esc(alt)}" loading="lazy">'
+            f"</div>{cap}</figure>"
+        )
+
+    rendered = re.sub(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?></p>', repl_img_p, rendered)
+
+    # Restore placeholders (unwrap <p>@@MONO_BLOCK_N@@</p>)
+    for key, val in placeholders.items():
+        rendered = rendered.replace(f"<p>{key}</p>", val)
+        rendered = rendered.replace(key, val)
+
+    # 8. Number H2/H3 & extract TOC
+    toc: list[dict[str, Any]] = []
+    if collect_toc:
+        h2_idx = 0
+        h3_idx = 0
+
+        def repl_heading(m: re.Match) -> str:
+            nonlocal h2_idx, h3_idx
+            level = int(m.group(1))
+            inner = m.group(2).strip()
+            plain = re.sub(r"<[^>]+>", "", inner).strip()
+            if level == 2:
+                h2_idx += 1
+                h3_idx = 0
+                hid = f"sec-{h2_idx:02d}"
+                already_num = re.match(r"^(\d{1,2})\s+(.+)$", plain)
+                if numbered and not already_num:
+                    num_str = f"{h2_idx:02d}"
+                    display = f'<span class="sec-num">{num_str}</span>{inner}'
+                    toc_title = f"{num_str} {plain}"
+                elif already_num:
+                    num_str = already_num.group(1).zfill(2)
+                    rest_html = re.sub(r"^\d{1,2}\s+", "", inner, count=1)
+                    display = f'<span class="sec-num">{num_str}</span>{rest_html}'
+                    toc_title = f"{num_str} {already_num.group(2)}"
+                else:
+                    display = inner
+                    toc_title = plain
+                toc.append({"level": 2, "id": hid, "title": toc_title})
+                return f'<h2 id="{hid}">{display}<a class="heading-anchor" href="#{hid}" aria-label="章节链接">#</a></h2>'
+            else:
+                h3_idx += 1
+                hid = f"sec-{h2_idx:02d}-{h3_idx}"
+                toc.append({"level": 3, "id": hid, "title": plain})
+                return f'<h3 id="{hid}">{inner}<a class="heading-anchor" href="#{hid}" aria-label="小节链接">#</a></h3>'
+
+        rendered = re.sub(r"<h([23])>([\s\S]*?)</h\1>", repl_heading, rendered)
+
+    return rendered, toc, math_flag
+
+
+# ---------------------------------------------------------------- data loading
+
+
+def load_site() -> dict[str, Any]:
+    return json.loads((SRC / "site.json").read_text(encoding="utf-8"))
+
+
+def load_collections() -> dict[str, dict[str, Any]]:
+    colls: dict[str, dict[str, Any]] = {}
+    if not COLLECTIONS_DIR.exists():
+        return colls
+    for cdir in sorted(p for p in COLLECTIONS_DIR.iterdir() if p.is_dir()):
+        meta_path = cdir / "collection.json"
+        if not meta_path.exists():
+            continue
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        slug = data.get("slug", cdir.name)
+        data["slug"] = slug
+        ctype = data.get("type", "project")
+        data["type"] = ctype
+        data["url_prefix"] = "projects" if ctype == "project" else "topics"
+        data["href"] = f"{data['url_prefix']}/{slug}/"
+        data["posts"] = []
+        colls[slug] = data
+    return colls
+
+
+def estimate_reading_minutes(raw_text: str) -> int:
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", raw_text))
+    words = len(re.findall(r"[A-Za-z0-9_]+", raw_text))
+    mins = round(cjk / 380 + words / 220)
+    return max(3, mins)
+
+
+def load_posts(collections: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    posts: list[dict[str, Any]] = []
+    if not POSTS_DIR.exists():
+        return posts
+    for pdir in sorted(p for p in POSTS_DIR.iterdir() if p.is_dir()):
+        md_path = pdir / "index.md"
+        if not md_path.exists():
+            continue
+        raw = md_path.read_text(encoding="utf-8")
+        meta, body = parse_front_matter(raw)
+        slug = meta.get("slug", pdir.name)
+        numbered = meta.get("numbered", True)
+        rendered, toc, has_math = render_monograph_markdown(body, numbered=numbered, collect_toc=True)
+        fig_count = len(re.findall(r'class="mono-figure"', rendered)) + len(re.findall(r'class="mono-split"', rendered))
+        read_min = meta.get("reading_time") or estimate_reading_minutes(body)
+        coll_slug = meta.get("collection", "")
+        post = {
+            "slug": slug,
+            "dir": pdir,
+            "title": meta.get("title", slug),
+            "subtitle": meta.get("subtitle", ""),
+            "eyebrow": meta.get("eyebrow", ""),
+            "summary": meta.get("summary", meta.get("subtitle", "")),
+            "date": str(meta.get("date", "2026-01-01")),
+            "collection": coll_slug,
+            "kind": meta.get("kind", "深度文章"),
+            "order": meta.get("order", 999),
+            "chapter_label": meta.get("chapter_label", ""),
+            "featured": bool(meta.get("featured", False)),
+            "cover_figure": meta.get("cover_figure", ""),
+            "scope_meta": meta.get("scope_meta", ""),
+            "spec_badge": meta.get("spec_badge", f"{fig_count} 图 · {read_min} min" if fig_count else f"{read_min} min"),
+            "tags": meta.get("tags", []),
+            "legacy_redirects": meta.get("legacy_redirects", []),
+            "html": rendered,
+            "toc": toc,
+            "has_math": has_math,
+            "reading_minutes": read_min,
+            "fig_count": fig_count,
+            "href": f"posts/{slug}/",
+        }
+        posts.append(post)
+        if coll_slug in collections:
+            collections[coll_slug]["posts"].append(post)
+
+    # Sort global posts newest first
+    posts.sort(key=lambda p: (p["date"], -int(p["order"])), reverse=True)
+
+    # Sort each collection's posts
+    for c in collections.values():
+        if c.get("order_mode") == "chapters":
+            c["posts"].sort(key=lambda p: (int(p["order"]), p["date"]))
+        else:
+            c["posts"].sort(key=lambda p: p["date"], reverse=True)
+        if c["posts"] and not c.get("latest_date"):
+            c["latest_date"] = max(p["date"] for p in c["posts"])
+    return posts
+
+
+# ---------------------------------------------------------------- shared chrome
+
+
+def build_head(
+    page_title: str,
+    description: str,
+    rel: str,
+    versions: dict[str, str],
+    extra_css: list[str] | None = None,
+    with_katex: bool = False,
+) -> str:
+    css_links = [
+        f'  <link rel="stylesheet" href="{rel}assets/tokens.css?v={versions["tokens.css"]}">',
+    ]
+    for name in (extra_css or []):
+        css_links.append(f'  <link rel="stylesheet" href="{rel}assets/{name}?v={versions[name]}">')
+    katex_tags = ""
+    if with_katex:
+        katex_tags = (
+            f'\n  <link rel="stylesheet" href="{KATEX_CSS}" crossorigin="anonymous">'
+            f'\n  <script defer src="{KATEX_JS}" crossorigin="anonymous"></script>'
+            f'\n  <script defer src="{KATEX_AUTO}" crossorigin="anonymous" '
+            f'onload="renderMathInElement(document.body,{{delimiters:[{{left:\'$$\',right:\'$$\',display:true}},{{left:\'$\',right:\'$\',display:false}}],throwOnError:false}});"></script>'
+        )
+    return f"""<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="../../assets/avatar.png" type="image/png">
-  <title>{page_title}</title>
-  <meta name="description" content="{description}">
-{theme_init}
-  <link rel="stylesheet" href="../../assets/article.css?v={css_v}">
+  <title>{esc(page_title)}</title>
+  <meta name="description" content="{esc(description[:160])}">
+  <link rel="icon" href="{rel}assets/avatar.png" type="image/png">
+  <link rel="alternate" type="application/rss+xml" title="Anner RSS" href="{rel}feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{GOOGLE_FONTS}">
+{THEME_INIT_SCRIPT}
+{chr(10).join(css_links)}{katex_tags}
 </head>"""
 
-SMALLHEAD = """<div id="smallhead">
-  <div id="smallhead-inner">
-    <h1><a href="../../index.html">Anner 的作品集</a></h1>
-    <a id="smallhead-about" href="../../index.html">Portfolio</a>
-  </div>
-</div><!-- #smallhead -->"""
 
-FOOTER = """<div id="ft">
-    <ul>
-      <li>&copy;</li>
-      <li>2026</li>
-      <li><a href="../../index.html">Anner</a></li>
-      <li><a href="https://github.com/HelloAnner">GitHub</a></li>
-      <li><a href="mailto:helloanner@gmail.com">Email</a></li>
-      <li>
-        {theme_toggle}
-      </li>
-    </ul>
-</div>"""
+def build_header(site: dict[str, Any], rel: str, active: str = "") -> str:
+    author = site["author"]
+    nav_items = [
+        ("philosophy", "理念", f"{rel}index.html#philosophy"),
+        ("collections", "项目与主题", f"{rel}index.html#collections"),
+        ("writing", "文章", f"{rel}index.html#writing"),
+        ("connect", "联系", "#connect" if active == "home" else "#wechat-card"),
+    ]
+    links = "".join(
+        f'<a href="{href}"' + (' aria-current="page"' if active == key else "") + f">{label}</a>"
+        for key, label, href in nav_items
+    )
+    return f"""<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="{rel}index.html">
+      <img src="{rel}{author['avatar']}" alt="{esc(author['name'])}" width="26" height="26">
+      <span>{esc(author['name'])}</span>
+      <span class="site-brand-sub">Engineering &amp; Research</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      {links}
+      {THEME_BTN}
+    </nav>
+  </div>
+</header>"""
+
+
+def build_wechat_colophon(site: dict[str, Any], rel: str, qr_path: str, card_id: str = "wechat-card") -> str:
+    author = site["author"]
+    qr_url = f"{rel}{qr_path}"
+    wechat_extra = f"<span>微信号：{esc(author['wechat_id'])}</span>" if author.get("wechat_id") else ""
+    return f"""<section class="wechat-colophon" id="{card_id}" aria-label="作者与微信交流">
+  <div class="wechat-colophon-info">
+    <div class="wechat-colophon-head">
+      <img src="{rel}{author['avatar']}" alt="{esc(author['name'])}" width="40" height="40">
+      <div>
+        <div class="wechat-colophon-name">{esc(author['name'])}</div>
+        <div class="wechat-colophon-role">{esc(author['role'])} · {esc(author['org'])}</div>
+      </div>
+    </div>
+    <p class="wechat-colophon-desc">{esc(author['wechat_note'])}</p>
+    <div class="wechat-colophon-links">
+      <a href="{esc(author['github'])}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="mailto:{esc(author['email'])}">{esc(author['email'])}</a>
+      <a href="{rel}feed.xml">RSS ↗</a>
+      {wechat_extra}
+    </div>
+  </div>
+  <div class="wechat-qr-box" data-zoom-src="{esc(qr_url)}" data-zoom-caption="{esc(author['wechat_caption'])}">
+    <img src="{esc(qr_url)}" alt="Anner 微信二维码" width="112" height="112" loading="lazy">
+    <span class="wechat-qr-caption">{esc(author['wechat_caption'])}</span>
+  </div>
+</section>"""
+
+
+def build_footer(site: dict[str, Any], rel: str) -> str:
+    author = site["author"]
+    return f"""<footer class="site-footer">
+  <span>© 2026 {esc(author['name'])} · Built with pure HTML, SVG &amp; Python.</span>
+  <div class="site-footer-links">
+    <a href="{rel}index.html#collections">项目与主题</a>
+    <a href="{rel}index.html#writing">全部文章</a>
+    <a href="{esc(author['github'])}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="mailto:{esc(author['email'])}">Email</a>
+    <a href="{rel}feed.xml">RSS</a>
+  </div>
+</footer>"""
+
+
+# ---------------------------------------------------------------- editorial card helper
+
+
+def render_editorial_card(
+    href: str,
+    category: str,
+    date_text: str,
+    title: str,
+    summary: str,
+    art_src: str = "",
+    art_alt: str = "",
+    featured: bool = False,
+    foot_meta: str = "",
+    filter_tags: str = "",
+) -> str:
+    cls = "editorial-card editorial-card-featured" if featured else "editorial-card"
+    art_html = ""
+    if art_src:
+        art_html = f'<div class="editorial-art"><img src="{esc(art_src)}" alt="{esc(art_alt or title)}" loading="lazy"></div>'
+    foot_html = ""
+    if foot_meta:
+        foot_html = f'<div class="editorial-card-foot"><span>{esc(foot_meta)}</span><span class="arrow">→</span></div>'
+    tags_attr = f' data-tags="{esc(filter_tags)}"' if filter_tags else ""
+    return f"""<a class="{cls}" href="{esc(href)}"{tags_attr}>
+  <div class="editorial-card-meta">
+    <span class="editorial-pill-dot" aria-hidden="true">•••</span>
+    <span class="editorial-cat">{esc(category)}</span>
+    <span class="editorial-date">{esc(date_text)}</span>
+  </div>
+  {art_html}
+  <h3 class="editorial-card-title">{esc(title)}</h3>
+  <p class="editorial-card-summary">{esc(summary)}</p>
+  {foot_html}
+</a>"""
 
 
 # ---------------------------------------------------------------- homepage
 
-def load_partial(name: str) -> str:
-    path = PARTIALS / f"{name}.html"
-    if not path.exists():
-        raise FileNotFoundError(f"Partial not found: {path}")
-    return path.read_text(encoding="utf-8")
 
+def build_homepage(
+    site: dict[str, Any],
+    collections: dict[str, dict[str, Any]],
+    posts: list[dict[str, Any]],
+    versions: dict[str, str],
+    qr_path: str,
+) -> str:
+    hero = site["hero"]
+    author = site["author"]
 
-def asset_version(path: Path) -> str:
-    """Short content hash used to cache-bust static asset URLs."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+    principles_html = "".join(
+        f'<div class="principle-item"><h3>{esc(p["title"])}</h3><p>{esc(p["body"])}</p></div>'
+        for p in hero["principles"]
+    )
 
-
-def render_homepage() -> None:
-    content = (SRC / "index.template.html").read_text(encoding="utf-8")
-    rendered = PARTIAL_PATTERN.sub(lambda m: load_partial(m.group(1)), content)
-    rendered = rendered.replace('href="styles.css"',
-                                f'href="styles.css?v={asset_version(SRC / "styles.css")}"')
-    (OUTPUT / "index.html").write_text(rendered, encoding="utf-8")
-    shutil.copy2(SRC / "styles.css", OUTPUT / "styles.css")
-    print(f"Built: {OUTPUT / 'index.html'}")
-
-
-# ---------------------------------------------------------------- markdown
-
-def parse_front_matter(text: str):
-    """Return (meta dict, body). Front matter is a --- delimited key: value block."""
-    meta = {}
-    if text.startswith("---"):
-        end = text.find("\n---", 3)
-        if end != -1:
-            for line in text[3:end].strip().splitlines():
-                if ":" in line:
-                    key, _, value = line.partition(":")
-                    meta[key.strip()] = value.strip().strip('"').strip("'")
-            text = text[end + 4:].lstrip("\n")
-    return meta, text
-
-
-def md_render(text: str) -> str:
-    return markdown.markdown(text, extensions=MD_EXTENSIONS)
-
-
-def postprocess(html_text: str) -> str:
-    """Small component mappings on top of vanilla markdown HTML."""
-    # standalone image paragraph -> figure + figcaption
-    def figure(m):
-        alt, src = m.group(1), m.group(2)
-        cap = f"<figcaption>{alt}</figcaption>" if alt else ""
-        return f'<figure><img src="{src}" alt="{html_lib.escape(alt)}">{cap}</figure>'
-    html_text = re.sub(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/></p>', figure, html_text)
-    # tables scroll horizontally on narrow screens
-    html_text = re.sub(r"(<table>[\s\S]*?</table>)",
-                       r'<div class="tablewrap">\1</div>', html_text)
-    return html_text
-
-
-def render_chapter_body(body: str):
-    """Render markdown; return (html, [(h2_id, h2_text), ...]) for the index page."""
-    rendered = postprocess(md_render(body))
-    sections = [(sid, re.sub(r"<[^>]+>", "", t))
-                for sid, t in re.findall(r'<h2 id="([^"]+)">([\s\S]*?)</h2>', rendered)]
-    return rendered, sections
-
-
-# ---------------------------------------------------------------- book pages
-
-def chapter_file(chapter: dict) -> str:
-    return f"{chapter['slug']}.html"
-
-
-def sidebar(book: dict, chapters: list, current: dict | None) -> str:
-    if current is not None:
-        this_is = (f'<p class="this-is">这是项目指南 <strong><a href="./">{html_lib.escape(book["title"])}</a></strong> 中的一章。</p>')
-    else:
-        this_is = (f'<p class="this-is">Anner 的项目指南，共 {len(chapters)} 章，持续更新。</p>')
-    items = []
-    for ch in chapters:
-        if current is not None and ch is current:
-            items.append(f'<li><strong>{html_lib.escape(ch["title"])}</strong></li>')
+    currently_rows = []
+    for item in hero["currently"]:
+        if item.get("href"):
+            currently_rows.append(
+                f'<a class="rail-row" href="{esc(item["href"])}"><span>{item["label"]}</span>'
+                f'<span class="rail-meta">{esc(item["meta"])}</span></a>'
+            )
         else:
-            items.append(f'<li><a href="{chapter_file(ch)}">{html_lib.escape(ch["title"])}</a></li>')
-    return f'''<div id="secondary">
+            currently_rows.append(
+                f'<div class="rail-row"><span>{item["label"]}</span>'
+                f'<span class="rail-meta">{esc(item["meta"])}</span></div>'
+            )
 
-<div class="metabox">
-{this_is}
-<div class="series-info">
-  <p><strong>本书章节</strong></p>
-  <ol>
-    {"".join(items)}
-  </ol>
-</div>
-</div>
+    # Assemble Anthropic Research Asymmetric 3-Column Editorial Grid
+    slot_map: dict[str, list[dict[str, Any]]] = {"left": [], "center": [], "right": []}
+    for c in collections.values():
+        slot = c.get("home_slot", "none")
+        if slot.startswith("left"):
+            slot_map["left"].append(c)
+        elif slot == "center":
+            slot_map["center"].append(c)
+        elif slot.startswith("right"):
+            slot_map["right"].append(c)
 
-</div> <!-- #secondary -->'''
+    for k in slot_map:
+        slot_map[k].sort(key=lambda x: x.get("home_order", 99))
 
+    def coll_card(c: dict[str, Any], is_center: bool = False) -> str:
+        ctype_cn = "Project" if c["type"] == "project" else "Topic"
+        n_posts = len(c["posts"])
+        date_str = c.get("latest_date") or c.get("date", "2026")
+        if len(date_str) >= 7:
+            date_str = date_str[:7]
+        foot = f"{n_posts} 篇深度文章" if n_posts else "架构概览"
+        art = f"assets/illustrations/{c['cover_art']}" if c.get("cover_art") else ""
+        return render_editorial_card(
+            href=c["href"],
+            category=ctype_cn,
+            date_text=date_str,
+            title=c["title"],
+            summary=c["summary"],
+            art_src=art,
+            art_alt=c["title"],
+            featured=is_center,
+            foot_meta=foot,
+            filter_tags=c["type"],
+        )
 
-def page_shell(book: dict, page_title: str, description: str, primary_html: str,
-               secondary_html: str) -> str:
+    left_cards = "".join(coll_card(c, False) for c in slot_map["left"])
+    center_cards = "".join(coll_card(c, True) for c in slot_map["center"])
+    right_cards = "".join(coll_card(c, False) for c in slot_map["right"])
+
+    # Writing filter tabs (All + each collection that has posts)
+    writing_filter_btns = ['<button class="filter-tab is-active" type="button" data-filter="all">全部</button>']
+    for c in sorted(collections.values(), key=lambda x: x.get("filter_order", 99)):
+        if c["posts"]:
+            writing_filter_btns.append(
+                f'<button class="filter-tab" type="button" data-filter="{esc(c["slug"])}">{esc(c.get("short_title", c["title"]))}</button>'
+            )
+
+    writing_rows = []
+    for p in posts:
+        coll = collections.get(p["collection"])
+        coll_label = coll.get("short_title", coll["title"]) if coll else p["kind"]
+        tags_str = f"{p['collection']} {p['kind']}"
+        writing_rows.append(
+            f'<a class="writing-row" href="{esc(p["href"])}" data-tags="{esc(tags_str)}">'
+            f'<time class="writing-date" datetime="{esc(p["date"])}">{esc(p["date"])}</time>'
+            f'<div class="writing-main">'
+            f'<h3 class="writing-title">{esc(p["title"])}</h3>'
+            f'<p class="writing-summary">{esc(p["summary"])}</p>'
+            f"</div>"
+            f'<div class="writing-tags">'
+            f'<span class="tag-collection">{esc(coll_label)}</span>'
+            f'<span class="tag-spec">{esc(p["spec_badge"])}</span>'
+            f"</div></a>"
+        )
+
+    exp_items = "".join(
+        f'<article class="archive-item"><time>{esc(e["period"])}</time>'
+        f'<h3>{esc(e["title"])}</h3><p>{esc(e["summary"])}</p></article>'
+        for e in site.get("experience", [])
+    )
+
+    body = f"""<main>
+  <section class="hero" id="philosophy">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">{esc(hero['eyebrow'])}</p>
+          <h1 class="hero-title">{esc(hero['headline'])}</h1>
+          <p class="hero-lead">{esc(hero['subheadline'])}</p>
+          <div class="principles-grid">
+            {principles_html}
+          </div>
+        </div>
+        <aside class="hero-rail" aria-label="当前方向与联系方式">
+          <div class="rail-block">
+            <p class="rail-label">CURRENTLY</p>
+            {"".join(currently_rows)}
+          </div>
+          <div class="rail-block">
+            <p class="rail-label">CONNECT</p>
+            <a class="rail-row" href="{esc(author['github'])}" target="_blank" rel="noopener noreferrer">
+              <span>GitHub · HelloAnner</span><span class="rail-meta">↗</span>
+            </a>
+            <a class="rail-row" href="mailto:{esc(author['email'])}">
+              <span>{esc(author['email'])}</span><span class="rail-meta">↗</span>
+            </a>
+            <a class="rail-row" href="#connect">
+              <span>微信交流 · 架构探讨 / 咨询</span><span class="rail-meta">↓</span>
+            </a>
+            <p class="rail-note">面向同业交流与企业级 AI Agent 落地实践，所有文章均可直接深度查阅。</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="collections" aria-labelledby="collections-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">01 / PROJECTS &amp; TOPICS</span>
+          <h2 class="section-title" id="collections-title">项目与研究主题</h2>
+          <p class="section-desc">按做过的核心工程项目与长期深潜主题组织，点击任意卡片进入专题阅读该系列全部文章。</p>
+        </div>
+        <div class="filter-tabs" data-filter-group="collections-grid" role="tablist" aria-label="筛选项目或主题">
+          <button class="filter-tab is-active" type="button" data-filter="all">全部</button>
+          <button class="filter-tab" type="button" data-filter="project">工程项目</button>
+          <button class="filter-tab" type="button" data-filter="topic">研究主题</button>
+        </div>
+      </div>
+
+      <div class="editorial-grid" id="collections-grid">
+        <div class="editorial-col col-left">{left_cards}</div>
+        <div class="editorial-col col-center">{center_cards}</div>
+        <div class="editorial-col col-right">{right_cards}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="writing" aria-labelledby="writing-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">02 / WRITING &amp; RESEARCH</span>
+          <h2 class="section-title" id="writing-title">全部文章与深度调研</h2>
+          <p class="section-desc">按发布时间倒序排列，涵盖系统专著、项目架构实录与工程思考。</p>
+        </div>
+        <div class="filter-tabs" data-filter-group="writing-stream" role="tablist" aria-label="按主题筛选文章">
+          {"".join(writing_filter_btns)}
+        </div>
+      </div>
+
+      <div class="writing-list" id="writing-stream">
+        {"".join(writing_rows)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block no-border">
+    <div class="container">
+      <details class="archive-details" id="archive">
+        <summary>
+          <span>03 / 完整工程履历索引（2020 — 2026）</span>
+          <span class="archive-plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="archive-grid">
+          {exp_items}
+        </div>
+      </details>
+
+      <div class="connect-section" id="connect">
+        {build_wechat_colophon(site, "", qr_path, card_id="home-wechat")}
+      </div>
+    </div>
+  </section>
+</main>"""
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
-{HEAD_TEMPLATE.format(
-        page_title=html_lib.escape(page_title),
-        description=html_lib.escape(description[:150]),
-        theme_init=THEME_INIT,
-        css_v=asset_version(ARTICLE / "article.css"))}
-<body class="smallhead">
-
-{SMALLHEAD}
-
-<div id="wrapper">
-<div id="primary">
-
-{primary_html}
-
-</div> <!-- #primary -->
-
-{secondary_html}
-</div> <!-- #wrapper -->
-
-{FOOTER.format(theme_toggle=THEME_TOGGLE)}
-
-<script src="../../assets/article.js?v={asset_version(ARTICLE / "article.js")}"></script>
+{build_head(site["site_title"], hero["subheadline"], "", versions, extra_css=["site.css"])}
+<body class="page-home">
+{build_header(site, "", active="home")}
+{body}
+{build_footer(site, "")}
+<script src="assets/site.js?v={versions['site.js']}"></script>
 </body>
 </html>
 """
 
 
-def render_book(book_dir: Path) -> None:
-    book = json.loads((book_dir / "book.json").read_text(encoding="utf-8"))
-    slug = book_dir.name
-    out_dir = OUTPUT / "projects" / slug
-    out_dir.mkdir(parents=True, exist_ok=True)
+# ---------------------------------------------------------------- collection hub
 
-    images = book_dir / "images"
-    if images.exists():
-        shutil.copytree(images, out_dir / "images", dirs_exist_ok=True)
 
-    chapters = []
-    for path in sorted(book_dir.glob("[0-9][0-9]-*.md")):
-        meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
-        content, sections = render_chapter_body(body)
-        chapters.append({
-            "order": int(path.name[:2]),
-            "slug": path.stem[3:],
-            "title": meta.get("title", path.stem[3:]),
-            "tldr": meta.get("tldr", ""),
-            "content": content,
-            "sections": sections,
-        })
-    chapters.sort(key=lambda c: c["order"])
+def build_collection_page(
+    site: dict[str, Any],
+    coll: dict[str, Any],
+    versions: dict[str, str],
+    qr_path: str,
+) -> str:
+    rel = "../../"
+    ctype_cn = "工程项目" if coll["type"] == "project" else "研究主题"
+    posts = coll["posts"]
 
-    # ---- chapter pages ----
-    for idx, ch in enumerate(chapters):
-        prev_ch = chapters[idx - 1] if idx > 0 else None
-        next_ch = chapters[idx + 1] if idx + 1 < len(chapters) else None
-        prev_html = (f'<div>&larr; <a href="{chapter_file(prev_ch)}">{html_lib.escape(prev_ch["title"])}</a></div>'
-                     if prev_ch else "<div></div>")
-        next_html = (f'<div><a href="{chapter_file(next_ch)}">{html_lib.escape(next_ch["title"])}</a> &rarr;</div>'
-                     if next_ch else "<div></div>")
-        primary = f'''<p style="margin-bottom: 1em"><a href="../../index.html">作品集</a> &gt; <a href="./">{html_lib.escape(book["title"])}</a></p>
+    stats = list(coll.get("stats", []))
+    stats.insert(0, ["收录篇数", f"{len(posts)} 篇"])
+    if coll.get("latest_date"):
+        stats.append(["最近更新", coll["latest_date"]])
 
-<h2 class="archive-h2">{html_lib.escape(ch["title"])}</h2>
+    stats_html = "".join(
+        f'<div class="stat-row"><span class="stat-key">{esc(k)}</span><span class="stat-val">{esc(v)}</span></div>'
+        for k, v in stats
+    )
 
-<div class="note">{ch["content"]}</div>
+    def post_art(p: dict[str, Any]) -> str:
+        if p.get("cover_figure"):
+            return f"{rel}posts/{p['slug']}/{p['cover_figure']}"
+        return ""
 
-<div class="pager">
-  {prev_html}
-  {next_html}
-</div>'''
-        page = page_shell(book, f"{ch['title']} · {book['title']}", ch["tldr"],
-                          primary, sidebar(book, chapters, ch))
-        (out_dir / chapter_file(ch)).write_text(page, encoding="utf-8")
-        print(f"Built: {out_dir / chapter_file(ch)}")
+    # Render articles in Anthropic Research Editorial Grid format!
+    if len(posts) >= 3:
+        # Pick featured article for center column (default first featured or first post)
+        feat = next((p for p in posts if p["featured"]), posts[0])
+        others = [p for p in posts if p is not feat]
+        left_posts = others[0::2]
+        right_posts = others[1::2]
 
-    # ---- guide-style index page ----
+        def p_card(p: dict[str, Any], is_center: bool = False) -> str:
+            cat = p["chapter_label"] or p["kind"]
+            return render_editorial_card(
+                href=f"{rel}{p['href']}",
+                category=cat,
+                date_text=p["date"],
+                title=p["title"],
+                summary=p["summary"],
+                art_src=post_art(p) if (is_center or p.get("cover_figure")) else "",
+                art_alt=p["title"],
+                featured=is_center,
+                foot_meta=p["spec_badge"],
+            )
+
+        articles_grid_html = f"""<div class="editorial-grid">
+          <div class="editorial-col col-left">{"".join(p_card(p, False) for p in left_posts)}</div>
+          <div class="editorial-col col-center">{p_card(feat, True)}</div>
+          <div class="editorial-col col-right">{"".join(p_card(p, False) for p in right_posts)}</div>
+        </div>"""
+    elif len(posts) == 2:
+        cards = "".join(
+            render_editorial_card(
+                href=f"{rel}{p['href']}",
+                category=p["chapter_label"] or p["kind"],
+                date_text=p["date"],
+                title=p["title"],
+                summary=p["summary"],
+                art_src=post_art(p),
+                featured=False,
+                foot_meta=p["spec_badge"],
+            )
+            for p in posts
+        )
+        articles_grid_html = f'<div class="collection-feature-pair">{cards}</div>'
+    elif len(posts) == 1:
+        p = posts[0]
+        art = post_art(p) or (f"{rel}assets/illustrations/{coll['cover_art']}" if coll.get("cover_art") else "")
+        art_block = (
+            f'<div class="editorial-art"><img src="{esc(art)}" alt="{esc(p["title"])}"></div>' if art else ""
+        )
+        articles_grid_html = f"""<a class="editorial-card editorial-card-featured collection-feature-single" href="{rel}{esc(p['href'])}">
+          {art_block}
+          <div>
+            <div class="editorial-card-meta">
+              <span class="editorial-pill-dot" aria-hidden="true">•••</span>
+              <span class="editorial-cat">{esc(p['chapter_label'] or p['kind'])}</span>
+              <span class="editorial-date">{esc(p['date'])}</span>
+            </div>
+            <h3 class="editorial-card-title">{esc(p['title'])}</h3>
+            <p class="editorial-card-summary">{esc(p['summary'])}</p>
+            <div class="editorial-card-foot"><span>阅读全文 · {esc(p['spec_badge'])}</span><span class="arrow">→</span></div>
+          </div>
+        </a>"""
+    else:
+        articles_grid_html = '<p class="section-desc">该专题文章正在整理撰写中。</p>'
+
+    # Sequential chapter / section outline below the editorial grid
+    outline_html = ""
+    if posts:
+        outline_items = []
+        for idx, p in enumerate(posts, 1):
+            h2s = [t for t in p["toc"] if t["level"] == 2][:6]
+            subs = "".join(
+                f'<li><a href="{rel}{esc(p["href"])}#{esc(t["id"])}">{esc(t["title"])}</a></li>'
+                for t in h2s
+            )
+            prefix = p["chapter_label"] or f"0{idx}" if idx < 10 else str(idx)
+            outline_items.append(
+                f'<li class="chapter-outline-item">'
+                f'<h3><a href="{rel}{esc(p["href"])}">{esc(prefix)} · {esc(p["title"])}</a></h3>'
+                f'<ul class="chapter-outline-subs">{subs}</ul></li>'
+            )
+        outline_html = f"""<div class="chapter-outline">
+          <span class="section-kicker">INDEX / 专题章节与核心目录</span>
+          <ol class="chapter-outline-list">{"".join(outline_items)}</ol>
+        </div>"""
+
+    body = f"""<main>
+  <section class="collection-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="{rel}index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="{rel}index.html#collections">{ctype_cn}</a>
+        <span class="sep">/</span>
+        <span>{esc(coll['title'])}</span>
+      </nav>
+      <div class="collection-head-grid">
+        <div>
+          <p class="eyebrow">{esc(coll.get('eyebrow', ctype_cn))}</p>
+          <h1 class="collection-title">{esc(coll['title'])}</h1>
+          <p class="collection-intro">{esc(coll.get('intro', coll['summary']))}</p>
+        </div>
+        <aside class="collection-stats" aria-label="专题信息">
+          {stats_html}
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block no-border">
+    <div class="container">
+      {articles_grid_html}
+      {outline_html}
+      <div class="connect-section">
+        {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
+      </div>
+    </div>
+  </section>
+</main>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+{build_head(f"{coll['title']} · {site['author']['name']}", coll["summary"], rel, versions, extra_css=["site.css"])}
+<body class="page-collection">
+{build_header(site, rel, active="collections")}
+{body}
+{build_footer(site, rel)}
+<script src="{rel}assets/site.js?v={versions['site.js']}"></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- monograph article page
+
+
+def build_post_page(
+    site: dict[str, Any],
+    post: dict[str, Any],
+    collections: dict[str, dict[str, Any]],
+    versions: dict[str, str],
+    qr_path: str,
+) -> str:
+    rel = "../../"
+    coll = collections.get(post["collection"])
+    coll_link = ""
+    breadcrumb_mid = ""
+    series_html = ""
+    pager_html = ""
+
+    if coll:
+        coll_type_cn = "项目" if coll["type"] == "project" else "主题"
+        coll_link = f'<a href="{rel}{esc(coll["href"])}">{esc(coll["title"])}</a>'
+        breadcrumb_mid = (
+            f'<span class="sep">/</span><a href="{rel}{esc(coll["href"])}">{esc(coll["title"])}</a>'
+        )
+        siblings = coll["posts"]
+        if len(siblings) > 1:
+            s_items = []
+            cur_idx = 0
+            for idx, sp in enumerate(siblings):
+                if sp is post:
+                    cur_idx = idx
+                    s_items.append(f'<li class="is-current">{esc(sp["title"])}</li>')
+                else:
+                    s_items.append(f'<li><a href="{rel}{esc(sp["href"])}">{esc(sp["title"])}</a></li>')
+            series_html = f"""<div class="rail-section">
+              <p class="rail-heading">所属{coll_type_cn}</p>
+              <a class="series-back" href="{rel}{esc(coll['href'])}">{esc(coll['title'])}</a>
+              <ol class="series-list">{"".join(s_items)}</ol>
+            </div>"""
+
+            prev_p = siblings[cur_idx - 1] if cur_idx > 0 else None
+            next_p = siblings[cur_idx + 1] if cur_idx + 1 < len(siblings) else None
+            prev_box = (
+                f'<a class="pager-link prev" href="{rel}{esc(prev_p["href"])}">'
+                f'<span class="pager-dir">← 上一篇</span>'
+                f'<span class="pager-title">{esc(prev_p["title"])}</span></a>'
+                if prev_p
+                else "<div></div>"
+            )
+            next_box = (
+                f'<a class="pager-link next" href="{rel}{esc(next_p["href"])}">'
+                f'<span class="pager-dir">下一篇 →</span>'
+                f'<span class="pager-title">{esc(next_p["title"])}</span></a>'
+                if next_p
+                else "<div></div>"
+            )
+            pager_html = f'<nav class="mono-pager" aria-label="同系列文章导航">{prev_box}{next_box}</nav>'
+
+    # TOC items
+    toc_li = "".join(
+        f'<li class="toc-h{t["level"]}"><a href="#{esc(t["id"])}">{esc(t["title"])}</a></li>'
+        for t in post["toc"]
+    )
+    toc_rail_html = (
+        f'<div class="rail-section"><p class="rail-heading">文章目录</p>'
+        f'<ul class="toc-list">{toc_li}</ul></div>'
+        if toc_li
+        else ""
+    )
+    mobile_toc_html = (
+        f'<details class="mobile-toc"><summary>文章目录（{len([t for t in post["toc"] if t["level"] == 2])} 节）</summary>'
+        f'<ul class="toc-list">{toc_li}</ul></details>'
+        if toc_li
+        else ""
+    )
+
+    eyebrow = post["eyebrow"] or (f"{coll['title']} · {post['date']}" if coll else post["date"])
+    meta_parts = [f'<span>发布日期：{esc(post["date"])}</span>']
+    meta_parts.append(f'<span>预计阅读 {post["reading_minutes"]} 分钟</span>')
+    if post["scope_meta"]:
+        meta_parts.append(f'<span>{esc(post["scope_meta"])}</span>')
+    if coll_link:
+        meta_parts.append(f'<span>归属：{coll_link}</span>')
+    meta_row = '<span class="mono-meta-dot">·</span>'.join(meta_parts)
+
+    subtitle_html = f'<p class="mono-subtitle">{esc(post["subtitle"])}</p>' if post["subtitle"] else ""
+
+    body = f"""<div class="read-progress" aria-hidden="true"></div>
+<div class="mono-shell">
+  <article class="mono-main">
+    <nav class="mono-breadcrumb" aria-label="面包屑">
+      <a href="{rel}index.html">首页</a>
+      {breadcrumb_mid}
+      <span class="sep">/</span>
+      <span>{esc(post['title'])}</span>
+    </nav>
+
+    <header class="mono-masthead">
+      <p class="mono-eyebrow">{esc(eyebrow)}</p>
+      <h1 class="mono-title">{esc(post['title'])}</h1>
+      {subtitle_html}
+      <div class="mono-meta">{meta_row}</div>
+      <div class="mono-rule" aria-hidden="true"></div>
+    </header>
+
+    {mobile_toc_html}
+
+    <div class="mono-prose">
+      {post['html']}
+    </div>
+
+    <div class="mono-after">
+      {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
+      {pager_html}
+    </div>
+  </article>
+
+  <aside class="mono-rail" aria-label="文章导航">
+    {toc_rail_html}
+    {series_html}
+  </aside>
+</div>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+{build_head(f"{post['title']} · {site['author']['name']}", post["summary"], rel, versions, extra_css=["monograph.css"], with_katex=post["has_math"])}
+<body class="page-article">
+{build_header(site, rel, active="writing")}
+{body}
+{build_footer(site, rel)}
+<script src="{rel}assets/site.js?v={versions['site.js']}"></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- RSS feed
+
+
+def build_rss(site: dict[str, Any], posts: list[dict[str, Any]]) -> str:
+    base = site["site_url"].rstrip("/")
     items = []
-    for ch in chapters:
-        subs = "".join(
-            f'<li><a href="{chapter_file(ch)}#{sid}">{html_lib.escape(title)}</a></li>'
-            for sid, title in ch["sections"])
-        sub_html = f'<ul>{subs}</ul>' if subs else ""
-        items.append(f'<li><a href="{chapter_file(ch)}">{html_lib.escape(ch["title"])}</a>{sub_html}</li>')
-    primary = f'''<p style="margin-bottom: 1em"><a href="../../index.html">作品集</a> &gt; 项目指南</p>
+    for p in posts[:30]:
+        url = f"{base}/{p['href']}"
+        items.append(
+            f"""    <item>
+      <title>{esc(p['title'])}</title>
+      <link>{esc(url)}</link>
+      <guid>{esc(url)}</guid>
+      <pubDate>{esc(p['date'])}</pubDate>
+      <description>{esc(p['summary'])}</description>
+    </item>"""
+        )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>{esc(site['site_title'])}</title>
+    <link>{esc(base)}/</link>
+    <description>{esc(site['hero']['subheadline'])}</description>
+    <language>zh-CN</language>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
 
-<h2 class="archive-h2">{html_lib.escape(book["title"])}</h2>
 
-<p>{html_lib.escape(book.get("intro", ""))}</p>
-
-<ol class="chapter-index">
-  {"".join(items)}
-</ol>'''
-    page = page_shell(book, book["title"], book.get("intro", ""),
-                      primary, sidebar(book, chapters, None))
-    (out_dir / "index.html").write_text(page, encoding="utf-8")
-    print(f"Built: {out_dir / 'index.html'}")
+# ---------------------------------------------------------------- build pipeline
 
 
 def build() -> None:
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    render_homepage()
 
-    # shared article module + site assets (avatar, …)
-    assets = OUTPUT / "assets"
-    assets.mkdir(exist_ok=True)
-    shutil.copy2(ARTICLE / "article.css", assets / "article.css")
-    shutil.copy2(ARTICLE / "article.js", assets / "article.js")
-    shared_assets = SRC / "assets"
-    if shared_assets.exists():
-        for asset in shared_assets.iterdir():
-            if asset.is_file():
-                shutil.copy2(asset, assets / asset.name)
+    # Copy static assets & compute cache-bust hashes
+    out_assets = OUTPUT / "assets"
+    out_assets.mkdir(parents=True, exist_ok=True)
 
-    if PROJECTS.exists():
-        for book_dir in sorted(p for p in PROJECTS.iterdir() if p.is_dir()):
-            if (book_dir / "book.json").exists():
-                render_book(book_dir)
+    versions: dict[str, str] = {}
+    for css_name in ("tokens.css", "site.css", "monograph.css"):
+        src_p = STYLES / css_name
+        shutil.copy2(src_p, out_assets / css_name)
+        versions[css_name] = asset_hash(src_p)
+
+    js_p = SCRIPTS / "site.js"
+    shutil.copy2(js_p, out_assets / "site.js")
+    versions["site.js"] = asset_hash(js_p)
+
+    if ASSETS.exists():
+        for item in ASSETS.iterdir():
+            dest = out_assets / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest, dirs_exist_ok=True)
+            elif item.is_file():
+                shutil.copy2(item, dest)
+
+    qr_path = detect_wechat_qr()
+    site = load_site()
+    collections = load_collections()
+    posts = load_posts(collections)
+
+    # 1. Homepage
+    home_html = build_homepage(site, collections, posts, versions, qr_path)
+    (OUTPUT / "index.html").write_text(home_html, encoding="utf-8")
+    print(f"Built: {OUTPUT / 'index.html'}")
+
+    # 2. Collection Hubs
+    for coll in collections.values():
+        c_out = OUTPUT / coll["url_prefix"] / coll["slug"]
+        c_out.mkdir(parents=True, exist_ok=True)
+        html_out = build_collection_page(site, coll, versions, qr_path)
+        (c_out / "index.html").write_text(html_out, encoding="utf-8")
+        print(f"Built: {c_out / 'index.html'}")
+
+    # 3. Monograph Posts + figures + legacy redirects
+    for p in posts:
+        p_out = OUTPUT / "posts" / p["slug"]
+        p_out.mkdir(parents=True, exist_ok=True)
+        fig_dir = p["dir"] / "figures"
+        if fig_dir.exists():
+            shutil.copytree(fig_dir, p_out / "figures", dirs_exist_ok=True)
+        html_out = build_post_page(site, p, collections, versions, qr_path)
+        (p_out / "index.html").write_text(html_out, encoding="utf-8")
+        print(f"Built: {p_out / 'index.html'}")
+
+        # Optional legacy redirects (e.g. old projects/moss/overview.html -> ../../posts/moss-01-overview/)
+        for old_rel in p.get("legacy_redirects", []):
+            old_path = OUTPUT / old_rel
+            old_path.parent.mkdir(parents=True, exist_ok=True)
+            depth = len(Path(old_rel).parent.parts)
+            target = ("../" * depth) + p["href"]
+            redirect_html = (
+                f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+                f'<meta http-equiv="refresh" content="0; url={esc(target)}">'
+                f'<link rel="canonical" href="{esc(target)}">'
+                f'<title>{esc(p["title"])}</title></head>'
+                f'<body><p>正在跳转到 <a href="{esc(target)}">{esc(p["title"])}</a>…</p></body></html>'
+            )
+            old_path.write_text(redirect_html, encoding="utf-8")
+
+    # 4. RSS Feed
+    (OUTPUT / "feed.xml").write_text(build_rss(site, posts), encoding="utf-8")
+    print(f"Built: {OUTPUT / 'feed.xml'} ({len(posts)} posts, {len(collections)} collections)")
 
 
 if __name__ == "__main__":
