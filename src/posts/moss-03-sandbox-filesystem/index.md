@@ -9,6 +9,7 @@ collection: moss
 kind: 项目专著
 order: 3
 featured: false
+hero_image: "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-moss-03-sandbox.jpg"
 cover_figure: figures/sandbox-three-stage.svg
 scope_meta: 沙箱隔离 · StorageProvider · 安全边界
 spec_badge: "第 3 章 · SVG 架构图"

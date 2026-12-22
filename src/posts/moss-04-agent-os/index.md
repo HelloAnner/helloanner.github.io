@@ -9,6 +9,7 @@ collection: moss
 kind: 项目专著
 order: 4
 featured: false
+hero_image: "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-moss-04-agent-os.jpg"
 cover_figure: figures/agent-os-plugins.svg
 scope_meta: Agent OS · 插件化 · Checkpoint · 仅追加日志
 spec_badge: "第 4 章 · SVG 架构图"

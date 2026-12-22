@@ -9,6 +9,7 @@ collection: agent-research
 kind: 深度专著
 order: 1
 featured: true
+hero_image: "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-agent-memory.jpg"
 cover_figure: figures/fig1-four-generations.svg
 scope_meta: 9 篇里程碑论文 · 10 张原图 · 4 张矢量机制图 · 6 大框架 · 7 类头部产品 · 8 大生产故障
 spec_badge: "深度专著 · 14 图 · 4 表"

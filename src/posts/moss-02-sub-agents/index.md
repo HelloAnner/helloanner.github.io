@@ -9,6 +9,7 @@ collection: moss
 kind: 项目专著
 order: 2
 featured: false
+hero_image: "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-moss-02-sub-agents.jpg"
 cover_figure: figures/subagent-freeze.svg
 scope_meta: 子智能体 · 快照冻结 · 分布式调度
 spec_badge: "第 2 章 · SVG 架构图"

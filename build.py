@@ -852,9 +852,12 @@ def build_collection_page(
     )
 
     def post_art(p: dict[str, Any]) -> str:
-        if p.get("cover_figure"):
-            return f"{rel}posts/{p['slug']}/{p['cover_figure']}"
-        return ""
+        img = p.get("hero_image") or p.get("cover_figure") or ""
+        if not img:
+            return ""
+        if img.startswith(("http://", "https://", "/")):
+            return img
+        return f"{rel}posts/{p['slug']}/{img}"
 
     # Render articles in Anthropic Research Editorial Grid format!
     if len(posts) >= 3:

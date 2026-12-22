@@ -9,6 +9,7 @@ collection: moss
 kind: 项目专著
 order: 1
 featured: true
+hero_image: "https://github.com/HelloAnner/helloanner.github.io/releases/download/media-assets/hero-moss-01-overview.jpg"
 cover_figure: figures/moss-three-tier.svg
 scope_meta: 架构分层 · 自研内核 · SaaS 多租户
 spec_badge: "第 1 章 · SVG 架构图"
