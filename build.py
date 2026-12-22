@@ -203,8 +203,20 @@ def render_monograph_markdown(
         zoom_cap = f"{label} {caption}".strip() if label else caption
         cap_inner = ""
         if label or caption:
-            lbl_html = f'<span class="fig-label">{esc(label)}</span>' if label else ""
-            cap_inner = f"<figcaption>{lbl_html}{esc(caption)}</figcaption>"
+            # Bold the first sentence (up to first Chinese/English period) just like Anthropic figure captions
+            cap_formatted = esc(caption)
+            m_first = re.match(r"^([^。\.]+[。\.])([\s\S]*)$", caption.strip())
+            if m_first:
+                cap_formatted = f"<strong>{esc(m_first.group(1))}</strong>{esc(m_first.group(2))}"
+            elif caption.strip():
+                cap_formatted = f"<strong>{esc(caption.strip())}</strong>"
+            if label:
+                cap_inner = (
+                    f'<figcaption><span class="fig-label">{esc(label)}</span>'
+                    f'<span class="fig-caption-text">{cap_formatted}</span></figcaption>'
+                )
+            else:
+                cap_inner = f'<figcaption class="no-label"><span class="fig-caption-text">{cap_formatted}</span></figcaption>'
         return (
             f'<figure class="mono-figure">'
             f'<div class="mono-figure-media" data-zoom-src="{esc(src)}" data-zoom-caption="{esc(zoom_cap)}">'
@@ -1000,19 +1012,20 @@ def build_post_page(
         )
         siblings = coll["posts"]
         if len(siblings) > 1:
-            s_items = []
+            s_links = []
             cur_idx = 0
             for idx, sp in enumerate(siblings):
+                ch_tag = sp["chapter_label"] or f"0{idx + 1}"
                 if sp is post:
                     cur_idx = idx
-                    s_items.append(f'<li class="is-current">{esc(sp["title"])}</li>')
+                    s_links.append(f'<a class="is-current" href="{rel}{esc(sp["href"])}">{esc(ch_tag)} · {esc(sp["title"])}</a>')
                 else:
-                    s_items.append(f'<li><a href="{rel}{esc(sp["href"])}">{esc(sp["title"])}</a></li>')
-            series_html = f"""<div class="rail-section">
-              <p class="rail-heading">所属{coll_type_cn}</p>
-              <a class="series-back" href="{rel}{esc(coll['href'])}">{esc(coll['title'])}</a>
-              <ol class="series-list">{"".join(s_items)}</ol>
-            </div>"""
+                    s_links.append(f'<a href="{rel}{esc(sp["href"])}">{esc(ch_tag)} · {esc(sp["title"])}</a>')
+            series_html = (
+                f'<div class="chapter-dropdown-series">'
+                f'<strong>所属{coll_type_cn} · <a href="{rel}{esc(coll["href"])}">{esc(coll["title"])}</a>：</strong>'
+                f'{"".join(s_links)}</div>'
+            )
 
             prev_p = siblings[cur_idx - 1] if cur_idx > 0 else None
             next_p = siblings[cur_idx + 1] if cur_idx + 1 < len(siblings) else None
@@ -1032,23 +1045,39 @@ def build_post_page(
             )
             pager_html = f'<nav class="mono-pager" aria-label="同系列文章导航">{prev_box}{next_box}</nav>'
 
-    # TOC items
-    toc_li = "".join(
-        f'<li class="toc-h{t["level"]}"><a href="#{esc(t["id"])}">{esc(t["title"])}</a></li>'
-        for t in post["toc"]
-    )
-    toc_rail_html = (
-        f'<div class="rail-section"><p class="rail-heading">文章目录</p>'
-        f'<ul class="toc-list">{toc_li}</ul></div>'
-        if toc_li
-        else ""
-    )
-    mobile_toc_html = (
-        f'<details class="mobile-toc"><summary>文章目录（{len([t for t in post["toc"] if t["level"] == 2])} 节）</summary>'
-        f'<ul class="toc-list">{toc_li}</ul></details>'
-        if toc_li
-        else ""
-    )
+    # Sticky Full-Width Top Chapter Bar + Dropdown (Anthropic Research Style)
+    h2_sections = [t for t in post["toc"] if t["level"] == 2]
+    chapter_nav_html = ""
+    if h2_sections:
+        dd_items = []
+        first_num, first_title = "01", post["title"]
+        for idx, t in enumerate(h2_sections, 1):
+            m_num = re.match(r"^(\d{2})\s+(.+)$", t["title"])
+            num_str = m_num.group(1) if m_num else f"{idx:02d}"
+            clean_title = m_num.group(2) if m_num else t["title"]
+            if idx == 1:
+                first_num, first_title = num_str, clean_title
+            active_cls = ' class="is-active"' if idx == 1 else ""
+            dd_items.append(
+                f'<li><a{active_cls} href="#{esc(t["id"])}" data-num="{esc(num_str)}" data-title="{esc(clean_title)}">'
+                f'<span class="chapter-num">{esc(num_str)}</span>'
+                f'<span>{esc(clean_title)}</span></a></li>'
+            )
+        chapter_nav_html = f"""<nav class="chapter-nav" id="chapter-nav" aria-label="文章章节目录">
+  <button type="button" class="chapter-bar-btn" id="chapter-bar-toggle" aria-expanded="false" aria-controls="chapter-dropdown">
+    <span class="chapter-bar-current">
+      <span class="chapter-num" id="chapter-current-num">{esc(first_num)}</span>
+      <span class="chapter-bar-title" id="chapter-current-title">{esc(first_title)}</span>
+    </span>
+    <svg class="chapter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div class="chapter-dropdown" id="chapter-dropdown">
+    <ol class="chapter-dropdown-list">
+      {"".join(dd_items)}
+    </ol>
+    {series_html}
+  </div>
+</nav>"""
 
     eyebrow = post["eyebrow"] or (f"{coll['title']} · {post['date']}" if coll else post["date"])
     meta_parts = [f'<span>发布日期：{esc(post["date"])}</span>']
@@ -1062,6 +1091,7 @@ def build_post_page(
     subtitle_html = f'<p class="mono-subtitle">{esc(post["subtitle"])}</p>' if post["subtitle"] else ""
 
     body = f"""<div class="read-progress" aria-hidden="true"></div>
+{chapter_nav_html}
 <div class="mono-shell">
   <article class="mono-main">
     <nav class="mono-breadcrumb" aria-label="面包屑">
@@ -1079,8 +1109,6 @@ def build_post_page(
       <div class="mono-rule" aria-hidden="true"></div>
     </header>
 
-    {mobile_toc_html}
-
     <div class="mono-prose">
       {post['html']}
     </div>
@@ -1090,11 +1118,6 @@ def build_post_page(
       {pager_html}
     </div>
   </article>
-
-  <aside class="mono-rail" aria-label="文章导航">
-    {toc_rail_html}
-    {series_html}
-  </aside>
 </div>"""
 
     return f"""<!DOCTYPE html>

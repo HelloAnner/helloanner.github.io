@@ -2,7 +2,7 @@
    SITE INTERACTIONS
    1. Theme toggle (default Warm-Stone Light, manual Dark persisted)
    2. Editorial grid & writing list filter tabs
-   3. Monograph reading progress bar + TOC scroll-spy
+   3. Sticky Top Chapter Bar dropdown + Reading Progress + Scroll-Spy
    4. Code block copy button
    5. Lightbox zoom for Warm-Stone SVGs, figures & WeChat QR
    ========================================================================== */
@@ -49,17 +49,61 @@
     });
   });
 
-  /* 3. Reading Progress Bar & TOC Scroll-Spy */
+  /* 3. Sticky Top Chapter Bar Dropdown + Scroll-Spy + Reading Progress */
+  const chapterNav = document.getElementById("chapter-nav");
+  const chapterToggle = document.getElementById("chapter-bar-toggle");
+  const curNumEl = document.getElementById("chapter-current-num");
+  const curTitleEl = document.getElementById("chapter-current-title");
+  const dropdownLinks = chapterNav
+    ? Array.from(chapterNav.querySelectorAll(".chapter-dropdown-list a"))
+    : [];
+
+  if (chapterNav && chapterToggle) {
+    const setOpen = (open) => {
+      chapterNav.classList.toggle("is-open", open);
+      chapterToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+
+    chapterToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!chapterNav.classList.contains("is-open"));
+    });
+
+    dropdownLinks.forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (chapterNav.classList.contains("is-open") && !chapterNav.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && chapterNav.classList.contains("is-open")) {
+        setOpen(false);
+      }
+    });
+  }
+
   const progressBar = document.querySelector(".read-progress");
-  const tocLinks = Array.from(document.querySelectorAll(".mono-rail .toc-list a"));
-  const headings = tocLinks
+  const sectionNodes = dropdownLinks
     .map((a) => {
       const id = (a.getAttribute("href") || "").replace(/^#/, "");
-      return id ? document.getElementById(id) : null;
+      const el = id ? document.getElementById(id) : null;
+      return el
+        ? {
+            id,
+            el,
+            link: a,
+            num: a.getAttribute("data-num") || "",
+            title: a.getAttribute("data-title") || "",
+          }
+        : null;
     })
     .filter(Boolean);
 
-  if (progressBar || headings.length) {
+  if (progressBar || sectionNodes.length) {
     let ticking = false;
     const updateScroll = () => {
       ticking = false;
@@ -69,23 +113,20 @@
         const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
         progressBar.style.width = pct.toFixed(2) + "%";
       }
-      if (headings.length) {
-        const offset = 110;
-        let current = headings[0].id;
-        for (const h of headings) {
-          if (h.getBoundingClientRect().top <= offset) {
-            current = h.id;
+      if (sectionNodes.length) {
+        const offset = 135;
+        let active = sectionNodes[0];
+        for (const s of sectionNodes) {
+          if (s.el.getBoundingClientRect().top <= offset) {
+            active = s;
           } else {
             break;
           }
         }
-        tocLinks.forEach((a) => {
-          const isActive = a.getAttribute("href") === "#" + current;
-          const wasActive = a.classList.contains("is-active");
-          a.classList.toggle("is-active", isActive);
-          if (isActive && !wasActive) {
-            a.scrollIntoView({ block: "nearest", inline: "nearest" });
-          }
+        if (curNumEl && active.num) curNumEl.textContent = active.num;
+        if (curTitleEl && active.title) curTitleEl.textContent = active.title;
+        sectionNodes.forEach((s) => {
+          s.link.classList.toggle("is-active", s === active);
         });
       }
     };
