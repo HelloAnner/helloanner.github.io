@@ -4,35 +4,35 @@
       <circle cx="256" cy="256" r="248"/>
     </clipPath>
     <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1A2738"/>
-      <stop offset="52%" stop-color="#273A50"/>
-      <stop offset="86%" stop-color="#485B6E"/>
-      <stop offset="100%" stop-color="#768189"/>
+      <stop offset="0%" stop-color="#0E2340"/>
+      <stop offset="52%" stop-color="#1A3B62"/>
+      <stop offset="86%" stop-color="#315C80"/>
+      <stop offset="100%" stop-color="#5B8098"/>
     </linearGradient>
     <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#879994"/>
-      <stop offset="38%" stop-color="#A6B4AC"/>
-      <stop offset="78%" stop-color="#BAC2B8"/>
-      <stop offset="100%" stop-color="#CED1C7"/>
+      <stop offset="0%" stop-color="#29778A"/>
+      <stop offset="38%" stop-color="#3F93A1"/>
+      <stop offset="76%" stop-color="#62AAB0"/>
+      <stop offset="100%" stop-color="#87BEBE"/>
     </linearGradient>
     <linearGradient id="shimmerGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F0C792" stop-opacity="0.72"/>
-      <stop offset="60%" stop-color="#E7BA85" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#DFB88C" stop-opacity="0.1"/>
+      <stop offset="0%" stop-color="#F8C26E" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#F0A554" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#E8A960" stop-opacity="0.22"/>
     </linearGradient>
     <linearGradient id="shoreGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#EDE7DA"/>
-      <stop offset="65%" stop-color="#E4DDCE"/>
-      <stop offset="100%" stop-color="#DDD4C2"/>
+      <stop offset="0%" stop-color="#E7C282"/>
+      <stop offset="60%" stop-color="#DFB16B"/>
+      <stop offset="100%" stop-color="#D29C52"/>
     </linearGradient>
     <linearGradient id="warmRidge" x1="0" y1="0" x2="1" y2="0.4">
-      <stop offset="0%" stop-color="#E4B07A"/>
-      <stop offset="55%" stop-color="#D79462"/>
-      <stop offset="100%" stop-color="#C46F4B"/>
+      <stop offset="0%" stop-color="#F0A254"/>
+      <stop offset="55%" stop-color="#E27E3E"/>
+      <stop offset="100%" stop-color="#CB5D32"/>
     </linearGradient>
     <linearGradient id="terracottaRidge" x1="0" y1="0" x2="1" y2="0.2">
-      <stop offset="0%" stop-color="#CC7D55"/>
-      <stop offset="100%" stop-color="#B96543"/>
+      <stop offset="0%" stop-color="#D56C3E"/>
+      <stop offset="100%" stop-color="#BA4D2B"/>
     </linearGradient>
     <linearGradient id="shootGrad" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0%" stop-color="#F5EFE2" stop-opacity="0.05"/>
@@ -87,22 +87,22 @@
 
     <!-- Distant cool slate mountain ridge (left) -->
     <path d="M0 232 Q42 228 84 224 Q128 214 168 224 Q210 235 282 268 L0 268 Z"
-          fill="#8E9FA0" stroke="#232930" stroke-width="1.7" stroke-linejoin="round"/>
+          fill="#558490" stroke="#18242C" stroke-width="1.7" stroke-linejoin="round"/>
 
     <!-- Foreground slate-blue mountain ridge (left) -->
     <path d="M0 236 Q38 234 78 242 Q122 246 162 244 Q206 248 256 268 L0 268 Z"
-          fill="#6E8084" stroke="#232930" stroke-width="1.8" stroke-linejoin="round"/>
+          fill="#265462" stroke="#18242C" stroke-width="1.8" stroke-linejoin="round"/>
 
     <!-- Low dark bank on far right -->
     <path d="M342 268 Q404 257 466 256 L512 258 L512 270 L342 270 Z"
-          fill="#5E6E74" stroke="#232930" stroke-width="1.6"/>
+          fill="#1F4B58" stroke="#18242C" stroke-width="1.6"/>
 
     <!-- Calm Lake -->
     <rect x="0" y="268" width="512" height="156" fill="url(#lakeGrad)"/>
 
     <!-- Soft mountain reflections in lake -->
-    <path d="M0 268 L244 268 Q194 294 126 296 Q58 294 0 288 Z" fill="#6F8083" opacity="0.28"/>
-    <path d="M276 268 L512 268 L512 316 Q442 328 364 314 Q310 302 276 268 Z" fill="#B78366" opacity="0.25"/>
+    <path d="M0 268 L244 268 Q194 294 126 296 Q58 294 0 288 Z" fill="#1C5B6E" opacity="0.32"/>
+    <path d="M276 268 L512 268 L512 316 Q442 328 364 314 Q310 302 276 268 Z" fill="#B56D4A" opacity="0.28"/>
 
     <!-- Warm golden reflection shimmer on lake -->
     <g fill="url(#shimmerGrad)">
