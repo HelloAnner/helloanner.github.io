@@ -528,7 +528,7 @@ def build_header(site: dict[str, Any], rel: str, active: str = "") -> str:
     <a class="site-brand" href="{rel}index.html">
       <img src="{rel}{author['avatar']}" alt="{esc(author['name'])}" width="26" height="26">
       <span>{esc(author['name'])}</span>
-      <span class="site-brand-sub">Engineering &amp; Research</span>
+      <span class="site-brand-sub">AI × Industry</span>
     </a>
     <nav class="site-nav" aria-label="主导航">
       {links}
@@ -746,7 +746,7 @@ def build_homepage(
             <a class="rail-row" href="#connect">
               <span>微信交流 · 架构探讨 / 咨询</span><span class="rail-meta">↓</span>
             </a>
-            <p class="rail-note">面向同业交流与企业级 AI Agent 落地实践，所有文章均可直接深度查阅。</p>
+            <p class="rail-note">欢迎同业交流、产业智能化探讨与企业级 AI 落地合作，所有深度文章与调研均可直接查阅。</p>
           </div>
         </aside>
       </div>

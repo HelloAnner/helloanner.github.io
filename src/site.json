@@ -1,48 +1,48 @@
 {
-  "site_title": "Anner · 工程与研究笔记",
+  "site_title": "Anner · AI 与产业探索笔记",
   "site_url": "https://helloanner.github.io",
   "author": {
     "name": "Anner",
-    "role": "后端架构师 / AI Agent 工程实践者",
-    "org": "帆软 · 后端研发 / AI 工程",
+    "role": "AI 与产业结合的探索者",
+    "org": "AI 普惠理念践行者",
     "avatar": "assets/avatar.png",
     "github": "https://github.com/HelloAnner",
     "email": "helloanner@gmail.com",
     "wechat_id": "",
-    "wechat_note": "如果你也在做企业级 AI Agent 平台、智能问数或后端系统架构，欢迎扫码加微信交流（备注来意即可）。也欢迎企业级 AI 工程咨询与同业探讨。",
+    "wechat_note": "长期探索 AI 与真实产业的深度结合，相信前沿技术最终要化繁为简、普惠到一线业务与每一个人。如果你也在思考 AI 产业落地、企业级 Agent 平台、智能问数或行业智能化升级，欢迎扫码加微信交流（备注来意即可）。",
     "wechat_caption": "微信扫码交流 · 备注来意"
   },
   "hero": {
-    "eyebrow": "SYSTEMS & AI AGENT ENGINEERING",
-    "headline": "把复杂系统拆到机制层，把真实工程写成可复用的专著。",
-    "subheadline": "这里记录我在企业级 AI Agent 平台、智能问数（Text-to-SQL）、上下文记忆架构与后端性能治理一线的系统设计、论文深潜与真实踩坑边界。",
+    "eyebrow": "AI × INDUSTRY · ACCESSIBLE INTELLIGENCE",
+    "headline": "探索 AI 与真实产业的结合，让前沿智能变得普惠、可靠、可用。",
+    "subheadline": "围绕 AI 普惠理念，这里持续记录我在企业级 Agent 平台、数据智能（Text-to-SQL）、行业落地架构与前沿机制调研中的真实实践、方法沉淀与踩坑复盘。",
     "principles": [
       {
-        "title": "第一性原理与机制透明",
-        "body": "穿透框架包装与概念名词，落到真实的数据结构、数学算子、协议边界、延迟账单与失败模式。"
+        "title": "让 AI 走出实验室，普惠真实产业",
+        "body": "技术的终点不是炫技 Demo，而是降低使用门槛、真正嵌入业务流，让每个团队与一线业务方都用得起、用得稳。"
       },
       {
-        "title": "把 Agent 当操作系统做",
-        "body": "大模型每半年迭代一代，真正沉淀下来的护城河是隔离、快照、状态边界与可回放的工程底座。"
+        "title": "穿透概念包装，落到可验证机制",
+        "body": "不被浮躁风口与二手名词迷惑，坚持从第一性原理拆解架构边界、成本账单、数据链路与生产失效模式。"
       },
       {
-        "title": "高密度长文与矢量表达",
-        "body": "用精排专著的标准写每一篇技术文章与调研，配原生矢量机制图与可验证数据，拒绝二手泛泛而谈。"
+        "title": "以高密度长文沉淀长期判断",
+        "body": "把做过的产业项目、系统性调研与一线复盘写成配矢量图解的深度文章，分享给同行与正在探索 AI 落地的伙伴。"
       }
     ],
     "currently": [
       {
-        "label": "构建 <strong>Moss / Corevo</strong> 企业级 Agent 平台",
+        "label": "探索 <strong>Moss / Corevo</strong> 企业级 Agent 平台落地",
         "meta": "2026 — NOW",
         "href": "projects/moss/"
       },
       {
-        "label": "构建 <strong>Northline</strong> 智能问数（Text-to-SQL）",
+        "label": "探索 <strong>Northline</strong> 智能问数与数据普惠",
         "meta": "AI + DATA",
         "href": "projects/northline/"
       },
       {
-        "label": "帆软 · 后端研发与 AI 工程架构",
+        "label": "帆软 · AI 与企业数据智能产业实践",
         "meta": "SINCE 2020",
         "href": ""
       }
@@ -52,17 +52,17 @@
     {
       "period": "2026 — NOW",
       "title": "Moss / Corevo Agent 平台",
-      "summary": "Agent 内核无状态化、SaaS 多租户隔离、Tool / Skill / 子 Agent 扩展体系、全沙箱执行模型与 MCP 集成。"
+      "summary": "面向企业 BI 与数据分析场景构建多租户 Agent 平台：控制面与执行内核分离、Tool / Skill / 子 Agent 扩展体系、全沙箱执行与 MCP 集成。"
     },
     {
       "period": "2026 — NOW",
       "title": "Northline 智能问数",
-      "summary": "三角色 Master Agent 路由、Text-to-SQL 链路、Schema Linking RAG 与动态上下文注入。"
+      "summary": "围绕数据普惠目标推进自然语言问数落地：三角色 Master Agent 路由、Text-to-SQL 链路、Schema Linking RAG 与动态上下文注入。"
     },
     {
       "period": "2025",
       "title": "公式 / JS 智能助手",
-      "summary": "RAG 公式知识库 + DAG 编排，准确率 4.7/5，系统错误率降至 1.0%。"
+      "summary": "降低复杂报表开发门槛：RAG 公式知识库 + DAG 编排，准确率 4.7/5，系统错误率降至 1.0%。"
     },
     {
       "period": "2025",
@@ -81,7 +81,7 @@
     },
     {
       "period": "2020 — 2023",
-      "title": "平台后端研发",
+      "title": "企业级数据平台底座建设",
       "summary": "负责用户、权限、定时调度核心模块；推进平台性能治理、JDK21 适配及研发文档沉淀。"
     }
   ]
