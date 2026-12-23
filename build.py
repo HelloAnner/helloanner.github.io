@@ -664,10 +664,10 @@ def build_homepage(
     def coll_card(c: dict[str, Any], is_center: bool = False) -> str:
         ctype_cn = "Project" if c["type"] == "project" else "Topic"
         n_posts = len(c["posts"])
+        cat_label = f"{ctype_cn} · {n_posts} 篇" if n_posts else ctype_cn
         date_str = c.get("latest_date") or c.get("date", "2026")
         if len(date_str) >= 7:
             date_str = date_str[:7]
-        foot = f"{n_posts} 篇深度文章" if n_posts else "探索概览"
         raw_art = c.get("cover_art", "")
         if raw_art.startswith(("http://", "https://", "/")):
             art = raw_art
@@ -677,14 +677,14 @@ def build_homepage(
             art = ""
         return render_editorial_card(
             href=c["href"],
-            category=ctype_cn,
+            category=cat_label,
             date_text=date_str,
             title=c["title"],
             summary=c["summary"],
             art_src=art,
             art_alt=c["title"],
             featured=is_center,
-            foot_meta=foot,
+            foot_meta="",
             filter_tags=c["type"],
         )
 
@@ -749,9 +749,7 @@ def build_homepage(
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">01 / PROJECTS &amp; TOPICS</span>
           <h2 class="section-title" id="collections-title">项目与研究主题</h2>
-          <p class="section-desc">按做过的核心工程项目与长期深潜主题组织，点击任意卡片进入专题阅读该系列全部文章。</p>
         </div>
         <div class="filter-tabs" data-filter-group="collections-grid" role="tablist" aria-label="筛选项目或主题">
           <button class="filter-tab is-active" type="button" data-filter="all">全部</button>
@@ -772,9 +770,7 @@ def build_homepage(
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">02 / WRITING &amp; RESEARCH</span>
-          <h2 class="section-title" id="writing-title">全部文章与深度调研</h2>
-          <p class="section-desc">按发布时间倒序排列，涵盖系统专著、项目架构实录与工程思考。</p>
+          <h2 class="section-title" id="writing-title">最新文章与调研</h2>
         </div>
         <div class="filter-tabs" data-filter-group="writing-stream" role="tablist" aria-label="按主题筛选文章">
           {"".join(writing_filter_btns)}

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440">
+  <defs>
+    <!-- Whisper-light architectural stipple background -->
+    <pattern id="airy-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.85" fill="#DDD8CC"/>
+    </pattern>
+  </defs>
+
+  <!-- Pure airy gallery cream canvas (matches Anthropic Research grid) -->
+  <rect width="640" height="440" fill="#FAF9F5"/>
+  <rect x="24" y="24" width="592" height="392" fill="url(#airy-dots)" opacity="0.65"/>
+
+  <!-- Serene isometric modular constellation (representing Moss / Corevo multi-layer OS in pure airy line-art, zero text) -->
+  <g transform="translate(320, 222)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Subtle orbital connection threads (muted stone) -->
+    <ellipse cx="0" cy="84" rx="228" ry="62" stroke="#DCD7CA" stroke-width="1" stroke-dasharray="3 5"/>
+    <ellipse cx="0" cy="0" rx="212" ry="56" stroke="#D5CFC1" stroke-width="1"/>
+    <ellipse cx="0" cy="-86" rx="188" ry="48" stroke="#DCD7CA" stroke-width="1" stroke-dasharray="3 5"/>
+
+    <!-- Vertical fine suspension threads linking the 3 architectural planes -->
+    <g stroke="#B8B2A4" stroke-width="1" stroke-dasharray="2 4">
+      <line x1="-130" y1="-86" x2="-130" y2="84"/>
+      <line x1="0" y1="-112" x2="0" y2="112"/>
+      <line x1="130" y1="-86" x2="130" y2="84"/>
+      <line x1="-65" y1="-64" x2="-65" y2="62"/>
+      <line x1="65" y1="-64" x2="65" y2="62"/>
+    </g>
+
+    <!-- Bottom Plane: Ephemeral Sandboxes & Storage (clean isometric wireframe plates) -->
+    <g transform="translate(0, 84)">
+      <polygon points="0,-46 154,0 0,46 -154,0" fill="#F4F2EC" stroke="#8F8A7E" stroke-width="1.2"/>
+      <polygon points="0,-32 108,0 0,32 -108,0" fill="#FAF9F5" stroke="#B6B0A2" stroke-width="1"/>
+      <!-- Tiny stipple cluster nodes on bottom plane -->
+      <circle cx="-130" cy="0" r="4" fill="#FAF9F5" stroke="#5E8A6A" stroke-width="1.5"/>
+      <circle cx="130" cy="0" r="4" fill="#FAF9F5" stroke="#5E8A6A" stroke-width="1.5"/>
+      <circle cx="0" cy="32" r="4" fill="#5E8A6A"/>
+      <circle cx="0" cy="-32" r="3" fill="#8F8A7E"/>
+    </g>
+
+    <!-- Middle Plane: Corevo Equal-Plugin Kernel (7 rhythmic isometric tiles, delicate clay + ink accent) -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-54 176,0 0,54 -176,0" fill="#FAF9F5" stroke="#4D4A44" stroke-width="1.35"/>
+      <!-- Inner modular lattice grid -->
+      <line x1="-88" y1="-27" x2="88" y2="27" stroke="#CBC5B8" stroke-width="1"/>
+      <line x1="-88" y1="27" x2="88" y2="-27" stroke="#CBC5B8" stroke-width="1"/>
+      <line x1="-44" y1="-40.5" x2="132" y2="13.5" stroke="#DDD8CC" stroke-width="0.9"/>
+      <line x1="-132" y1="-13.5" x2="44" y2="40.5" stroke="#DDD8CC" stroke-width="0.9"/>
+      <line x1="44" y1="-40.5" x2="-132" y2="13.5" stroke="#DDD8CC" stroke-width="0.9"/>
+      <line x1="132" y1="-13.5" x2="-44" y2="40.5" stroke="#DDD8CC" stroke-width="0.9"/>
+
+      <!-- Center luminous focal diamond (terracotta clay, airy fill) -->
+      <polygon points="0,-24 72,0 0,24 -72,0" fill="#F5E9E4" stroke="#C86D51" stroke-width="1.5"/>
+      <polygon points="0,-11 32,0 0,11 -32,0" fill="#C86D51" opacity="0.88"/>
+
+      <!-- Satellite plugin nodes -->
+      <circle cx="-130" cy="0" r="4.5" fill="#FAF9F5" stroke="#4D4A44" stroke-width="1.4"/>
+      <circle cx="130" cy="0" r="4.5" fill="#FAF9F5" stroke="#4D4A44" stroke-width="1.4"/>
+      <circle cx="-65" cy="-20" r="3.5" fill="#C86D51"/>
+      <circle cx="65" cy="-20" r="3.5" fill="#C86D51"/>
+      <circle cx="-65" cy="20" r="3.5" fill="#4D4A44"/>
+      <circle cx="65" cy="20" r="3.5" fill="#4D4A44"/>
+    </g>
+
+    <!-- Top Plane: Human / Enterprise Control Plane (graceful floating canopy) -->
+    <g transform="translate(0, -86)">
+      <polygon points="0,-42 138,0 0,42 -138,0" fill="#F4F2EC" stroke="#8F8A7E" stroke-width="1.2"/>
+      <polygon points="0,-22 72,0 0,22 -72,0" fill="#FAF9F5" stroke="#3987E5" stroke-width="1.35"/>
+      <circle cx="0" cy="0" r="4" fill="#3987E5"/>
+      <circle cx="-92" cy="0" r="3" fill="#8F8A7E"/>
+      <circle cx="92" cy="0" r="3" fill="#8F8A7E"/>
+    </g>
+
+    <!-- Delicate stipple accents floating along left & right edges (Anthropic editorial touch) -->
+    <g fill="#B6B0A2">
+      <circle cx="-212" cy="-18" r="1.8"/>
+      <circle cx="-204" cy="-6" r="1.4"/>
+      <circle cx="-218" cy="10" r="1.8"/>
+      <circle cx="-198" cy="22" r="1.2"/>
+      <circle cx="212" cy="-20" r="1.8"/>
+      <circle cx="202" cy="-4" r="1.4"/>
+      <circle cx="218" cy="12" r="1.8"/>
+      <circle cx="198" cy="26" r="1.2"/>
+    </g>
+  </g>
+</svg>

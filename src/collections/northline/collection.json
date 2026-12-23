@@ -4,7 +4,7 @@
   "title": "Northline 智能问数",
   "short_title": "Northline 问数",
   "eyebrow": "PROJECT · AI + DATA / TEXT-TO-SQL",
-  "summary": "面向真实企业宽表与指标体系的智能问数引擎：三角色 Master Agent 路由、Schema Linking RAG、SQL 生成与自愈闭环以及动态上下文注入。",
+  "summary": "面向真实企业宽表与指标体系的智能问数引擎，探索自然语言到可审计 SQL 的可靠闭环。",
   "intro": "聚焦企业级 BI 场景下的自然语言问数落地难题——如何让模型在数百张业务表与复杂口径之间精准定位字段、生成可审计 SQL，并把上下文窗口留给真正关键的业务约束。",
   "date": "2026-09-18",
   "home_slot": "left-top",
