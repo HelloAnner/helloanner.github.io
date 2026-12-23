@@ -647,12 +647,11 @@ def build_homepage(
         else ""
     )
 
-    # Decoupled Projects (2x2 Uniform Featured Grid, scalable to /projects/) & Topics Strip
+    # Decoupled Projects (2x2 Uniform Batched Carousel, 4 per batch) & Topics Strip
     all_projects = sorted(
         (c for c in collections.values() if c["type"] == "project"),
         key=lambda x: (0 if x.get("featured", True) else 1, x.get("home_order", 99)),
     )
-    featured_projects = [c for c in all_projects if c.get("featured", True)][:4]
     all_topics = sorted(
         (c for c in collections.values() if c["type"] == "topic"),
         key=lambda x: x.get("home_order", 99),
@@ -684,7 +683,45 @@ def build_homepage(
             f"</a>"
         )
 
-    projects_grid_html = "".join(project_card_html(c, "") for c in featured_projects)
+    batch_size = 4
+    project_batches = [
+        all_projects[i : i + batch_size] for i in range(0, len(all_projects), batch_size)
+    ] or [[]]
+    total_batches = len(project_batches)
+    slides_html = "".join(
+        f'<div class="projects-slide"><div class="projects-grid">'
+        f'{"".join(project_card_html(c, "") for c in batch)}'
+        f"</div></div>"
+        for batch in project_batches
+    )
+    carousel_controls_prev = ""
+    carousel_controls_next = ""
+    carousel_dots_html = ""
+    carousel_counter_html = ""
+    if total_batches > 1:
+        carousel_controls_prev = (
+            '<button type="button" class="carousel-btn carousel-prev" aria-label="上一批项目" title="上一批项目">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+            "</button>"
+        )
+        carousel_controls_next = (
+            '<button type="button" class="carousel-btn carousel-next" aria-label="下一批项目" title="下一批项目">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
+            "</button>"
+        )
+        dots = "".join(
+            f'<button type="button" class="carousel-dot'
+            + (" is-active" if i == 0 else "")
+            + f'" data-page="{i}" aria-label="第 {i + 1} 批项目" aria-selected="'
+            + ("true" if i == 0 else "false")
+            + '"></button>'
+            for i in range(total_batches)
+        )
+        carousel_dots_html = f'<div class="carousel-dots" role="tablist" aria-label="项目批次">{dots}</div>'
+        carousel_counter_html = (
+            f'<span class="carousel-counter" id="projects-counter" aria-live="polite">'
+            f'01 / {total_batches:02d}</span>'
+        )
 
     topics_strip_items = []
     for t in all_topics:
@@ -756,17 +793,27 @@ def build_homepage(
     </div>
   </section>
 
-  <section class="section-block" id="collections" aria-labelledby="collections-title">
+  <section class="section-block projects-section" id="collections" aria-labelledby="collections-title">
     <div class="container">
       <div class="section-head">
         <div>
           <h2 class="section-title" id="collections-title">精选项目</h2>
         </div>
-        <a class="section-action" href="projects/">全部项目（{len(all_projects)}） →</a>
+        <div class="section-head-right">
+          {carousel_counter_html}
+          <a class="section-action" href="projects/">全部项目（{len(all_projects)}） →</a>
+        </div>
       </div>
 
-      <div class="projects-grid">
-        {projects_grid_html}
+      <div class="projects-carousel" id="projects-carousel" data-pages="{total_batches}">
+        {carousel_controls_prev}
+        <div class="projects-viewport" id="projects-viewport">
+          <div class="projects-track" id="projects-track">
+            {slides_html}
+          </div>
+        </div>
+        {carousel_controls_next}
+        {carousel_dots_html}
       </div>
     </div>
   </section>

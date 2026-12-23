@@ -49,6 +49,67 @@
     });
   });
 
+  /* 2b. Selected Projects Batched Carousel */
+  const projCarousel = document.getElementById("projects-carousel");
+  if (projCarousel) {
+    const total = parseInt(projCarousel.getAttribute("data-pages") || "1", 10);
+    if (total > 1) {
+      const viewport = document.getElementById("projects-viewport");
+      const track = document.getElementById("projects-track");
+      const slides = Array.from(projCarousel.querySelectorAll(".projects-slide"));
+      const prevBtn = projCarousel.querySelector(".carousel-prev");
+      const nextBtn = projCarousel.querySelector(".carousel-next");
+      const dots = Array.from(projCarousel.querySelectorAll(".carousel-dot"));
+      const counter = document.getElementById("projects-counter");
+      let page = 0;
+
+      const syncHeight = () => {
+        if (viewport && slides[page]) {
+          viewport.style.height = slides[page].offsetHeight + "px";
+        }
+      };
+
+      const goTo = (nextIdx) => {
+        page = ((nextIdx % total) + total) % total;
+        if (track) {
+          track.style.transform = `translate3d(-${page * 100}%, 0, 0)`;
+        }
+        dots.forEach((d, idx) => {
+          const active = idx === page;
+          d.classList.toggle("is-active", active);
+          d.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if (counter) {
+          const cur = String(page + 1).padStart(2, "0");
+          const tot = String(total).padStart(2, "0");
+          counter.textContent = `${cur} / ${tot}`;
+        }
+        syncHeight();
+      };
+
+      if (prevBtn) prevBtn.addEventListener("click", () => goTo(page - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => goTo(page + 1));
+      dots.forEach((d) => {
+        d.addEventListener("click", () => {
+          const idx = parseInt(d.getAttribute("data-page") || "0", 10);
+          goTo(idx);
+        });
+      });
+
+      const section = projCarousel.closest(".projects-section");
+      if (section) {
+        section.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft") goTo(page - 1);
+          if (e.key === "ArrowRight") goTo(page + 1);
+        });
+      }
+
+      window.addEventListener("resize", syncHeight);
+      window.addEventListener("load", syncHeight);
+      requestAnimationFrame(syncHeight);
+    }
+  }
+
   /* 3. Sticky Top Chapter Bar Dropdown + Scroll-Spy + Reading Progress */
   const chapterNav = document.getElementById("chapter-nav");
   const chapterToggle = document.getElementById("chapter-bar-toggle");

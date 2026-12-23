@@ -1,0 +1,20 @@
+{
+  "slug": "ai-dev-toolchain",
+  "type": "project",
+  "title": "研发效能与 AI 工具链",
+  "short_title": "AI 研发工具链",
+  "eyebrow": "PROJECT · AI ENGINEERING EFFICIENCY",
+  "summary": "构建 JiraAIFlow 客户问题分析、Tag Flow 自动标签流转与 KMS 发布评测机器人，把 AI 嵌入日常研发流。",
+  "intro": "把大模型能力拆成轻量、确定、可自动流转的研发基础设施：覆盖客户问题自动归因、工单标签流转、知识库发布以及自动化评测闭环。",
+  "date": "2024-11-15",
+  "featured": true,
+  "home_order": 6,
+  "filter_order": 7,
+  "order_mode": "chronological",
+  "cover_art": "ai-toolchain-editorial.svg",
+  "stats": [
+    ["核心工具", "JiraAIFlow · Tag Flow · KMS 评测机器人"],
+    ["目标", "把 AI 嵌入真实研发与交付流程"],
+    ["年份", "2024"]
+  ]
+}

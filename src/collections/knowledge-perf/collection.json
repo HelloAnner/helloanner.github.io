@@ -1,0 +1,20 @@
+{
+  "slug": "knowledge-perf",
+  "type": "project",
+  "title": "企业知识库与性能治理",
+  "short_title": "知识库与性能",
+  "eyebrow": "PROJECT · RAG + KG & PERFORMANCE",
+  "summary": "融合 RAG 与知识图谱沉淀客户问题知识库，并系统治理 Redis 大 Key、复杂 SQL 与登录链路性能瓶颈。",
+  "intro": "聚焦真实企业级生产环境中的两类硬骨头：一是将海量客户问题工单沉淀为可检索的 RAG + 知识图谱资产；二是对高并发场景下的 Redis 大 Key、慢 SQL 与 LDAP 登录链路做定向性能治理。",
+  "date": "2025-06-10",
+  "featured": true,
+  "home_order": 5,
+  "filter_order": 6,
+  "order_mode": "chronological",
+  "cover_art": "knowledge-perf-editorial.svg",
+  "stats": [
+    ["核心方向", "RAG + KG 知识库 · 生产性能治理"],
+    ["治理场景", "Redis 大 Key · 复杂 SQL · LDAP 登录"],
+    ["年份", "2025"]
+  ]
+}
