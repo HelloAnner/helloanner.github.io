@@ -228,6 +228,85 @@
     });
   });
 
+  /* 4b. Article Bottom Continuous Auto-Scrolling Projects Marquee */
+  document.querySelectorAll("[data-marquee]").forEach((viewport) => {
+    const firstGroup = viewport.querySelector(".marquee-group");
+    if (!firstGroup) return;
+
+    const section = viewport.closest(".mono-more-projects");
+    const stepBtns = section ? Array.from(section.querySelectorAll(".marquee-step")) : [];
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let paused = false;
+    let resumeTimer = null;
+    let exactScroll = 0;
+    const speedPxPerSec = 32; // calm, refined gallery drift
+    let lastTs = 0;
+
+    const getLoopWidth = () => firstGroup.scrollWidth || 0;
+
+    const pauseTemporarily = (ms = 2400) => {
+      paused = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        exactScroll = viewport.scrollLeft;
+        paused = false;
+      }, ms);
+    };
+
+    viewport.addEventListener("mouseenter", () => {
+      paused = true;
+    });
+    viewport.addEventListener("mouseleave", () => {
+      exactScroll = viewport.scrollLeft;
+      paused = false;
+    });
+    viewport.addEventListener("focusin", () => {
+      paused = true;
+    });
+    viewport.addEventListener("focusout", () => {
+      exactScroll = viewport.scrollLeft;
+      paused = false;
+    });
+    viewport.addEventListener("touchstart", () => pauseTemporarily(3500), { passive: true });
+    viewport.addEventListener("wheel", () => pauseTemporarily(2000), { passive: true });
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = parseInt(btn.getAttribute("data-dir") || "1", 10);
+        const loopW = getLoopWidth();
+        if (dir < 0 && viewport.scrollLeft < 280 && loopW > 0) {
+          viewport.scrollLeft += loopW;
+        }
+        pauseTemporarily(2600);
+        viewport.scrollBy({ left: dir * 264, behavior: "smooth" });
+      });
+    });
+
+    if (!reduced) {
+      const tick = (ts) => {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(50, ts - lastTs);
+        lastTs = ts;
+        const loopW = getLoopWidth();
+        if (!paused && loopW > 0) {
+          exactScroll += (speedPxPerSec * dt) / 1000;
+          if (exactScroll >= loopW) {
+            exactScroll -= loopW;
+          }
+          viewport.scrollLeft = exactScroll;
+        } else if (loopW > 0) {
+          if (viewport.scrollLeft >= loopW) {
+            viewport.scrollLeft -= loopW;
+          }
+          exactScroll = viewport.scrollLeft;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  });
+
   /* 5. Lightbox Zoom (SVGs, Figures, WeChat QR) */
   const zoomables = document.querySelectorAll("[data-zoom-src]");
   if (zoomables.length) {

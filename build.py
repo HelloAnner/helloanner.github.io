@@ -1126,6 +1126,7 @@ def build_collection_page(
 def build_post_page(
     site: dict[str, Any],
     post: dict[str, Any],
+    all_posts: list[dict[str, Any]],
     collections: dict[str, dict[str, Any]],
     versions: dict[str, str],
     qr_path: str,
@@ -1135,7 +1136,8 @@ def build_post_page(
     coll_link = ""
     breadcrumb_mid = ""
     series_html = ""
-    pager_html = ""
+    prev_p: dict[str, Any] | None = None
+    next_p: dict[str, Any] | None = None
 
     if coll:
         coll_type_cn = "项目" if coll["type"] == "project" else "主题"
@@ -1159,24 +1161,92 @@ def build_post_page(
                 f'<strong>所属{coll_type_cn} · <a href="{rel}{esc(coll["href"])}">{esc(coll["title"])}</a>：</strong>'
                 f'{"".join(s_links)}</div>'
             )
-
             prev_p = siblings[cur_idx - 1] if cur_idx > 0 else None
             next_p = siblings[cur_idx + 1] if cur_idx + 1 < len(siblings) else None
-            prev_box = (
-                f'<a class="pager-link prev" href="{rel}{esc(prev_p["href"])}">'
-                f'<span class="pager-dir">← 上一篇</span>'
-                f'<span class="pager-title">{esc(prev_p["title"])}</span></a>'
-                if prev_p
-                else "<div></div>"
-            )
-            next_box = (
-                f'<a class="pager-link next" href="{rel}{esc(next_p["href"])}">'
-                f'<span class="pager-dir">下一篇 →</span>'
-                f'<span class="pager-title">{esc(next_p["title"])}</span></a>'
-                if next_p
-                else "<div></div>"
-            )
-            pager_html = f'<nav class="mono-pager" aria-label="同系列文章导航">{prev_box}{next_box}</nav>'
+
+    # Ensure EVERY article gets rich Prev / Next article navigation (fallback to global chronological list)
+    if (prev_p is None or next_p is None) and len(all_posts) > 1:
+        g_idx = next((i for i, p in enumerate(all_posts) if p is post), -1)
+        if g_idx != -1:
+            if prev_p is None and g_idx > 0 and all_posts[g_idx - 1] is not next_p:
+                prev_p = all_posts[g_idx - 1]
+            if next_p is None and g_idx + 1 < len(all_posts) and all_posts[g_idx + 1] is not prev_p:
+                next_p = all_posts[g_idx + 1]
+
+    def pager_card(target: dict[str, Any] | None, direction: str, label: str) -> str:
+        if not target:
+            return '<div class="pager-empty"></div>'
+        t_coll = collections.get(target["collection"])
+        sub = t_coll.get("short_title", t_coll["title"]) if t_coll else target["kind"]
+        return (
+            f'<a class="pager-link {direction}" href="{rel}{esc(target["href"])}">'
+            f'<span class="pager-dir">{label} · {esc(sub)}</span>'
+            f'<span class="pager-title">{esc(target["title"])}</span></a>'
+        )
+
+    pager_html = ""
+    if prev_p or next_p:
+        pager_html = (
+            f'<nav class="mono-pager" aria-label="上一篇与下一篇文章">'
+            f'{pager_card(prev_p, "prev", "← 上一篇")}'
+            f'{pager_card(next_p, "next", "下一篇 →")}'
+            f"</nav>"
+        )
+
+    # Single-row continuous horizontal projects marquee above WeChat contact card
+    all_projects = sorted(
+        (c for c in collections.values() if c["type"] == "project"),
+        key=lambda x: (1 if x["slug"] == post["collection"] else 0, x.get("home_order", 99)),
+    )
+    other_projects = [c for c in all_projects if c["slug"] != post["collection"]] or all_projects
+    marquee_cards = []
+    for c in other_projects:
+        raw_art = c.get("cover_art", "")
+        if raw_art.startswith(("http://", "https://", "/")):
+            art = raw_art
+        elif raw_art:
+            art = f"{rel}assets/illustrations/{raw_art}"
+        else:
+            art = ""
+        art_html = (
+            f'<div class="marquee-art"><img src="{esc(art)}" alt="{esc(c["title"])}"></div>'
+            if art
+            else ""
+        )
+        n_posts = len(c["posts"])
+        cnt = f'<span class="marquee-count">{n_posts} 篇</span>' if n_posts else ""
+        marquee_cards.append(
+            f'<a class="marquee-card" href="{rel}{esc(c["href"])}">'
+            f"{art_html}"
+            f'<div class="marquee-card-body">'
+            f'<div class="marquee-card-head"><strong>{esc(c["title"])}</strong>{cnt}</div>'
+            f'<p>{esc(c["summary"])}</p>'
+            f"</div></a>"
+        )
+    # Duplicate sequence once for seamless infinite horizontal loop
+    cards_once = "".join(marquee_cards)
+    projects_marquee_html = ""
+    if marquee_cards:
+        projects_marquee_html = f"""<section class="mono-more-projects" aria-label="探索更多项目">
+  <div class="mono-more-head">
+    <span class="mono-more-title">探索更多项目</span>
+    <div class="mono-more-controls">
+      <button type="button" class="marquee-step" data-dir="-1" aria-label="向左浏览项目">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="marquee-step" data-dir="1" aria-label="向右浏览项目">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <a class="mono-more-all" href="{rel}projects/">全部项目 →</a>
+    </div>
+  </div>
+  <div class="marquee-viewport" data-marquee>
+    <div class="marquee-track">
+      <div class="marquee-group">{cards_once}</div>
+      <div class="marquee-group" aria-hidden="true">{cards_once}</div>
+    </div>
+  </div>
+</section>"""
 
     # Sticky Full-Width Top Chapter Bar (auto-reveals after scrolling past hero) + Opening Hero TOC
     h2_sections = [t for t in post["toc"] if t["level"] == 2]
@@ -1310,8 +1380,9 @@ def build_post_page(
       </div>
 
       <div class="mono-after">
-        {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
         {pager_html}
+        {projects_marquee_html}
+        {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
       </div>
     </div>
   </div>
@@ -1422,7 +1493,7 @@ def build() -> None:
         fig_dir = p["dir"] / "figures"
         if fig_dir.exists():
             shutil.copytree(fig_dir, p_out / "figures", dirs_exist_ok=True)
-        html_out = build_post_page(site, p, collections, versions, qr_path)
+        html_out = build_post_page(site, p, posts, collections, versions, qr_path)
         (p_out / "index.html").write_text(html_out, encoding="utf-8")
         print(f"Built: {p_out / 'index.html'}")
 
