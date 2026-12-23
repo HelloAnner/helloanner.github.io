@@ -197,7 +197,135 @@
   border-bottom-color: var(--ink-heading);
 }
 
-/* ---------- Anthropic Research Asymmetric 3-Column Editorial Grid ---------- */
+.section-action {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--line-hair);
+  padding-bottom: 2px;
+  white-space: nowrap;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.section-action:hover {
+  color: var(--accent-navy);
+  border-bottom-color: var(--accent-navy);
+}
+
+/* ---------- Uniform 2-Column Projects Grid (Scalable & Zero Clutter) ---------- */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 44px;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.project-art {
+  aspect-ratio: 16 / 10;
+  margin-bottom: 16px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--bg-page);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.project-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-card:hover .project-art {
+  border-color: var(--accent-navy);
+}
+
+.project-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.project-card-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: var(--ink-heading);
+  transition: color 0.16s ease;
+}
+
+.project-card:hover .project-card-title {
+  color: var(--accent-navy);
+}
+
+.project-card-count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.project-card-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.66;
+  color: var(--ink-secondary);
+}
+
+/* ---------- Decoupled Topics Index Strip (Above Writing Stream) ---------- */
+.topics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-hair);
+  border-radius: 8px;
+  background: var(--bg-paper);
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink-heading);
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.topic-chip:hover {
+  border-color: var(--accent-navy);
+  color: var(--accent-navy);
+}
+
+.topic-chip-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.topic-chip-arrow {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.topic-chip:hover .topic-chip-arrow {
+  color: var(--accent-navy);
+}
+
+/* ---------- Collection Hub Editorial Grid ---------- */
 .editorial-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.82fr) minmax(0, 1fr);
@@ -684,10 +812,14 @@
   }
   .editorial-grid,
   .editorial-grid.is-filtered,
+  .projects-grid,
   .collection-feature-pair,
   .archive-grid,
   .chapter-outline-list {
     grid-template-columns: 1fr;
+  }
+  .projects-grid {
+    gap: 32px;
   }
   .writing-row {
     grid-template-columns: 1fr;

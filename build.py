@@ -517,7 +517,7 @@ def build_header(site: dict[str, Any], rel: str, active: str = "") -> str:
     author = site["author"]
     nav_items = [
         ("philosophy", "理念", f"{rel}index.html#philosophy"),
-        ("collections", "项目与主题", f"{rel}index.html#collections"),
+        ("collections", "项目", f"{rel}index.html#collections"),
         ("writing", "文章", f"{rel}index.html#writing"),
         ("connect", "联系", "#connect" if active == "home" else "#wechat-card"),
     ]
@@ -647,50 +647,61 @@ def build_homepage(
         else ""
     )
 
-    # Assemble Anthropic Research Asymmetric 3-Column Editorial Grid
-    slot_map: dict[str, list[dict[str, Any]]] = {"left": [], "center": [], "right": []}
-    for c in collections.values():
-        slot = c.get("home_slot", "none")
-        if slot.startswith("left"):
-            slot_map["left"].append(c)
-        elif slot == "center":
-            slot_map["center"].append(c)
-        elif slot.startswith("right"):
-            slot_map["right"].append(c)
+    # Decoupled Projects (2x2 Uniform Featured Grid, scalable to /projects/) & Topics Strip
+    all_projects = sorted(
+        (c for c in collections.values() if c["type"] == "project"),
+        key=lambda x: (0 if x.get("featured", True) else 1, x.get("home_order", 99)),
+    )
+    featured_projects = [c for c in all_projects if c.get("featured", True)][:4]
+    all_topics = sorted(
+        (c for c in collections.values() if c["type"] == "topic"),
+        key=lambda x: x.get("home_order", 99),
+    )
 
-    for k in slot_map:
-        slot_map[k].sort(key=lambda x: x.get("home_order", 99))
-
-    def coll_card(c: dict[str, Any], is_center: bool = False) -> str:
-        ctype_cn = "Project" if c["type"] == "project" else "Topic"
+    def project_card_html(c: dict[str, Any], rel_prefix: str = "") -> str:
         n_posts = len(c["posts"])
-        cat_label = f"{ctype_cn} · {n_posts} 篇" if n_posts else ctype_cn
-        date_str = c.get("latest_date") or c.get("date", "2026")
-        if len(date_str) >= 7:
-            date_str = date_str[:7]
+        count_html = f'<span class="project-card-count">{n_posts} 篇</span>' if n_posts else ""
         raw_art = c.get("cover_art", "")
         if raw_art.startswith(("http://", "https://", "/")):
             art = raw_art
         elif raw_art:
-            art = f"assets/illustrations/{raw_art}"
+            art = f"{rel_prefix}assets/illustrations/{raw_art}"
         else:
             art = ""
-        return render_editorial_card(
-            href=c["href"],
-            category=cat_label,
-            date_text=date_str,
-            title=c["title"],
-            summary=c["summary"],
-            art_src=art,
-            art_alt=c["title"],
-            featured=is_center,
-            foot_meta="",
-            filter_tags=c["type"],
+        art_block = (
+            f'<div class="project-art"><img src="{esc(art)}" alt="{esc(c["title"])}"></div>'
+            if art
+            else ""
+        )
+        return (
+            f'<a class="project-card" href="{rel_prefix}{esc(c["href"])}">'
+            f"{art_block}"
+            f'<div class="project-card-head">'
+            f'<h3 class="project-card-title">{esc(c["title"])}</h3>'
+            f"{count_html}"
+            f"</div>"
+            f'<p class="project-card-summary">{esc(c["summary"])}</p>'
+            f"</a>"
         )
 
-    left_cards = "".join(coll_card(c, False) for c in slot_map["left"])
-    center_cards = "".join(coll_card(c, True) for c in slot_map["center"])
-    right_cards = "".join(coll_card(c, False) for c in slot_map["right"])
+    projects_grid_html = "".join(project_card_html(c, "") for c in featured_projects)
+
+    topics_strip_items = []
+    for t in all_topics:
+        n_posts = len(t["posts"])
+        meta_txt = f'<span class="topic-chip-meta">{n_posts} 篇</span>' if n_posts else ""
+        topics_strip_items.append(
+            f'<a class="topic-chip" href="{esc(t["href"])}">'
+            f'<span>{esc(t["title"])}</span>'
+            f"{meta_txt}"
+            f'<span class="topic-chip-arrow" aria-hidden="true">↗</span>'
+            f"</a>"
+        )
+    topics_strip_html = (
+        f'<div class="topics-strip" aria-label="研究主题">{"".join(topics_strip_items)}</div>'
+        if topics_strip_items
+        else ""
+    )
 
     # Writing filter tabs (All + each collection that has posts)
     writing_filter_btns = ['<button class="filter-tab is-active" type="button" data-filter="all">全部</button>']
@@ -749,19 +760,13 @@ def build_homepage(
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 class="section-title" id="collections-title">项目与研究主题</h2>
+          <h2 class="section-title" id="collections-title">精选项目</h2>
         </div>
-        <div class="filter-tabs" data-filter-group="collections-grid" role="tablist" aria-label="筛选项目或主题">
-          <button class="filter-tab is-active" type="button" data-filter="all">全部</button>
-          <button class="filter-tab" type="button" data-filter="project">工程项目</button>
-          <button class="filter-tab" type="button" data-filter="topic">研究主题</button>
-        </div>
+        <a class="section-action" href="projects/">全部项目（{len(all_projects)}） →</a>
       </div>
 
-      <div class="editorial-grid" id="collections-grid">
-        <div class="editorial-col col-left">{left_cards}</div>
-        <div class="editorial-col col-center">{center_cards}</div>
-        <div class="editorial-col col-right">{right_cards}</div>
+      <div class="projects-grid">
+        {projects_grid_html}
       </div>
     </div>
   </section>
@@ -770,12 +775,14 @@ def build_homepage(
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 class="section-title" id="writing-title">最新文章与调研</h2>
+          <h2 class="section-title" id="writing-title">文章与研究主题</h2>
         </div>
         <div class="filter-tabs" data-filter-group="writing-stream" role="tablist" aria-label="按主题筛选文章">
           {"".join(writing_filter_btns)}
         </div>
       </div>
+
+      {topics_strip_html}
 
       <div class="writing-list" id="writing-stream">
         {"".join(writing_rows)}
@@ -810,6 +817,94 @@ def build_homepage(
 {body}
 {build_footer(site, "")}
 <script src="assets/site.js?v={versions['site.js']}"></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- all projects index
+
+
+def build_all_projects_page(
+    site: dict[str, Any],
+    collections: dict[str, dict[str, Any]],
+    versions: dict[str, str],
+    qr_path: str,
+) -> str:
+    rel = "../"
+    all_projects = sorted(
+        (c for c in collections.values() if c["type"] == "project"),
+        key=lambda x: (0 if x.get("featured", True) else 1, x.get("home_order", 99)),
+    )
+    cards = []
+    for c in all_projects:
+        n_posts = len(c["posts"])
+        count_html = f'<span class="project-card-count">{n_posts} 篇</span>' if n_posts else ""
+        raw_art = c.get("cover_art", "")
+        if raw_art.startswith(("http://", "https://", "/")):
+            art = raw_art
+        elif raw_art:
+            art = f"{rel}assets/illustrations/{raw_art}"
+        else:
+            art = ""
+        art_block = (
+            f'<div class="project-art"><img src="{esc(art)}" alt="{esc(c["title"])}"></div>'
+            if art
+            else ""
+        )
+        cards.append(
+            f'<a class="project-card" href="{rel}{esc(c["href"])}">'
+            f"{art_block}"
+            f'<div class="project-card-head">'
+            f'<h3 class="project-card-title">{esc(c["title"])}</h3>'
+            f"{count_html}"
+            f"</div>"
+            f'<p class="project-card-summary">{esc(c["summary"])}</p>'
+            f"</a>"
+        )
+
+    body = f"""<main>
+  <section class="collection-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="{rel}index.html">首页</a>
+        <span class="sep">/</span>
+        <span>全部项目</span>
+      </nav>
+      <div class="collection-head-grid">
+        <div>
+          <p class="eyebrow">PROJECTS ARCHIVE</p>
+          <h1 class="collection-title">全部项目</h1>
+          <p class="collection-intro">从真实业务场景出发，持续沉淀 AI 与产品、产业深度融合的落地探索与系统实践。</p>
+        </div>
+        <aside class="collection-stats" aria-label="项目统计">
+          <div class="stat-row"><span class="stat-key">收录项目</span><span class="stat-val">{len(all_projects)} 个</span></div>
+          <div class="stat-row"><span class="stat-key">持续方向</span><span class="stat-val">AI × 产业落地</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block no-border">
+    <div class="container">
+      <div class="projects-grid">
+        {"".join(cards)}
+      </div>
+      <div class="connect-section">
+        {build_wechat_colophon(site, rel, qr_path, card_id="wechat-card")}
+      </div>
+    </div>
+  </section>
+</main>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+{build_head(f"全部项目 · {site['author']['name']}", "Anner 探索与落地的全部 AI 与产业项目索引", rel, versions, extra_css=["site.css"])}
+<body class="page-collection">
+{build_header(site, rel, active="collections")}
+{body}
+{build_footer(site, rel)}
+<script src="{rel}assets/site.js?v={versions['site.js']}"></script>
 </body>
 </html>
 """
@@ -1258,7 +1353,14 @@ def build() -> None:
     (OUTPUT / "index.html").write_text(home_html, encoding="utf-8")
     print(f"Built: {OUTPUT / 'index.html'}")
 
-    # 2. Collection Hubs
+    # 2. All Projects Archive + Individual Collection Hubs
+    proj_index_dir = OUTPUT / "projects"
+    proj_index_dir.mkdir(parents=True, exist_ok=True)
+    (proj_index_dir / "index.html").write_text(
+        build_all_projects_page(site, collections, versions, qr_path), encoding="utf-8"
+    )
+    print(f"Built: {proj_index_dir / 'index.html'}")
+
     for coll in collections.values():
         c_out = OUTPUT / coll["url_prefix"] / coll["slug"]
         c_out.mkdir(parents=True, exist_ok=True)

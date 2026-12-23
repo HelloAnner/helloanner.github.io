@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <pattern id="rs-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#EFECE3" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#FAF9F5"/>
+  <rect x="20" y="20" width="600" height="360" fill="url(#rs-grid)"/>
+
+  <!-- Hybrid Vector + Lexical Search Field (Embedding + Lucene) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Subtle coordinate axes -->
+    <line x1="92" y1="200" x2="548" y2="200" stroke="#DDD8CC" stroke-width="1"/>
+    <line x1="320" y1="54" x2="320" y2="346" stroke="#DDD8CC" stroke-width="1"/>
+
+    <!-- Concentric semantic radius rings -->
+    <circle cx="320" cy="200" r="128" stroke="#DDD8CC" stroke-width="1" stroke-dasharray="3 5"/>
+    <circle cx="320" cy="200" r="88" stroke="#B6B0A2" stroke-width="1.15"/>
+    <circle cx="320" cy="200" r="46" fill="#EDF3EE" stroke="#5E8A6A" stroke-width="1.4"/>
+
+    <!-- Background scattered asset points (muted putty) -->
+    <g fill="#C6C0B2">
+      <circle cx="152" cy="112" r="3"/>
+      <circle cx="178" cy="274" r="3"/>
+      <circle cx="206" cy="148" r="2.8"/>
+      <circle cx="222" cy="296" r="3"/>
+      <circle cx="438" cy="108" r="3"/>
+      <circle cx="476" cy="156" r="2.8"/>
+      <circle cx="468" cy="272" r="3"/>
+      <circle cx="418" cy="306" r="2.8"/>
+      <circle cx="136" cy="218" r="2.5"/>
+      <circle cx="502" cy="216" r="2.5"/>
+    </g>
+
+    <!-- Retrieval ray lines from focal query center to matched hybrid assets -->
+    <g stroke="#5E8A6A" stroke-width="1.2" opacity="0.75">
+      <line x1="320" y1="200" x2="262" y2="152"/>
+      <line x1="320" y1="200" x2="378" y2="148"/>
+      <line x1="320" y1="200" x2="366" y2="246"/>
+      <line x1="320" y1="200" x2="274" y2="244"/>
+    </g>
+
+    <!-- Matched asset nodes -->
+    <circle cx="262" cy="152" r="5" fill="#FAF9F5" stroke="#5E8A6A" stroke-width="1.6"/>
+    <circle cx="378" cy="148" r="5" fill="#FAF9F5" stroke="#3987E5" stroke-width="1.6"/>
+    <circle cx="366" cy="246" r="5" fill="#FAF9F5" stroke="#5E8A6A" stroke-width="1.6"/>
+    <circle cx="274" cy="244" r="4.5" fill="#FAF9F5" stroke="#C86D51" stroke-width="1.5"/>
+
+    <!-- Focal center query node -->
+    <circle cx="320" cy="200" r="6" fill="#5E8A6A"/>
+  </g>
+</svg>

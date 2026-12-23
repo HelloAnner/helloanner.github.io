@@ -1,0 +1,20 @@
+{
+  "slug": "report-search",
+  "type": "project",
+  "title": "报表资产向量检索",
+  "short_title": "报表资产检索",
+  "eyebrow": "PROJECT · HYBRID SEARCH",
+  "summary": "Embedding 语义向量与 Lucene 倒排混合检索，打通企业海量报表资产查找、数据问数与可视化直达。",
+  "intro": "面向企业中成百上千张沉淀报表与指标资产，结合稠密语义向量与 Lucene 词法倒排混合检索，解决业务人员「找不着表、问不动数」的真实效率瓶颈。",
+  "date": "2025-08-15",
+  "featured": true,
+  "home_order": 4,
+  "filter_order": 5,
+  "order_mode": "chronological",
+  "cover_art": "report-search-editorial.svg",
+  "stats": [
+    ["核心机制", "Embedding + Lucene 混合检索"],
+    ["覆盖场景", "报表资产检索 · 数据问数 · 可视化操作"],
+    ["年份", "2025"]
+  ]
+}

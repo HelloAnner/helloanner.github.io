@@ -1,20 +1,20 @@
 {
   "slug": "formula-search",
   "type": "project",
-  "title": "公式 / JS 智能助手与混合检索",
-  "short_title": "公式助手 & 检索",
-  "eyebrow": "PROJECT · RAG + DAG + HYBRID SEARCH",
-  "summary": "RAG 知识库与 DAG 编排结合，将报表公式助手准确率推至 4.7/5、错误率压至 1.0%。",
-  "intro": "在企业报表开发场景里，纯靠 Prompt 写复杂公式和脚本极易产生函数名幻觉与语法错误。本项目沉淀了公式领域 RAG 切块、DAG 多步校验编排以及报表资产向量+倒排混合检索的工程实践。",
+  "title": "公式 / JS 智能助手",
+  "short_title": "公式智能助手",
+  "eyebrow": "PROJECT · RAG + DAG",
+  "summary": "RAG 公式知识库叠加确定性 DAG 编排，将复杂报表公式与 JS 助手准确率推升至 4.7/5、错误率压至 1.0%。",
+  "intro": "在企业报表开发场景里，纯靠 Prompt 写复杂公式和脚本极易产生函数名幻觉与语法错误。本项目沉淀了公式领域 RAG 切块与确定性 DAG 多步校验编排的真实落地实践。",
   "date": "2025-11-20",
-  "home_slot": "left-bottom",
-  "home_order": 2,
+  "featured": true,
+  "home_order": 3,
   "filter_order": 4,
   "order_mode": "chronological",
-  "cover_art": "formula-cover.svg",
+  "cover_art": "formula-editorial.svg",
   "stats": [
     ["实测指标", "准确率 4.7/5 · 错误率降至 1.0%"],
-    ["核心技术", "RAG · DAG 编排 · Embedding + Lucene"],
+    ["核心技术", "RAG 知识库 · DAG 确定性编排"],
     ["年份", "2025"]
   ]
 }
